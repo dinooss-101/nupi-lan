@@ -84,7 +84,10 @@ export function Participation({
   const [selectedCompetitionId, setSelectedCompetitionId] =
     useState<CompetitionId>(EVENT_CONFIG.competitions[0].id);
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [draft, setDraft] = useState<FormDraft>(INITIAL_DRAFT);
+  const [drafts, setDrafts] = useState<Record<ParticipationMode, FormDraft>>({
+    attendance: INITIAL_DRAFT,
+    competition: INITIAL_DRAFT,
+  });
   const [submissionIds, setSubmissionIds] = useState<
     Record<ParticipationMode, string>
   >(() => ({
@@ -116,6 +119,36 @@ export function Participation({
 
   const currentSubmissionId = submissionIds[mode];
   const submissionOutcome = outcomes[mode];
+  const activeDraft = drafts[mode];
+
+  const updateDraft = (targetMode: ParticipationMode, patch: Partial<FormDraft>) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [targetMode]: { ...prev[targetMode], ...patch },
+    }));
+  };
+
+  const getDisplayedDraft = (targetMode: ParticipationMode): FormDraft => {
+    const frozen = pendingRetryPayloads[targetMode];
+    if (!frozen) return drafts[targetMode];
+    return {
+      fullName: frozen.fullName,
+      phone: frozen.phone,
+      guestCount: frozen.mode === 'attendance' ? String(frozen.guestCount) : '1',
+      ageOnEventDay:
+        frozen.mode === 'competition' && frozen.ageOnEventDay !== undefined
+          ? String(frozen.ageOnEventDay)
+          : '',
+      teamName:
+        frozen.mode === 'competition' && frozen.teamName ? frozen.teamName : '',
+      teamCount:
+        frozen.mode === 'competition' && frozen.teamCount !== undefined
+          ? String(frozen.teamCount)
+          : '',
+      consent: frozen.consent,
+      website: frozen.website,
+    };
+  };
 
   const summaryId = useId();
   const { refreshScrollChoreography } = useMotionStage();
@@ -172,7 +205,7 @@ export function Participation({
   };
 
   const resetForNextSubmission = () => {
-    setDraft(INITIAL_DRAFT);
+    setDrafts((prev) => ({ ...prev, [mode]: INITIAL_DRAFT }));
     setFieldErrors({});
     setFormBannerError(null);
     setOutcomes((prev) => ({ ...prev, [mode]: null }));
@@ -207,21 +240,21 @@ export function Participation({
     let parsedAge = 0;
 
     if (mode === 'attendance') {
-      const guest = parseStrictPositiveInt(draft.guestCount);
+      const guest = parseStrictPositiveInt(activeDraft.guestCount);
       if (guest === null || guest > maxGuests) {
         errors.guestCount = `Enter a whole number of attendees between 1 and ${maxGuests}.`;
       } else {
         parsedGuestCount = guest;
       }
     } else if (selectedCompetition.id === 'women-tug-of-war') {
-      const teamCount = parseStrictPositiveInt(draft.teamCount);
+      const teamCount = parseStrictPositiveInt(activeDraft.teamCount);
       if (teamCount === null) {
         errors.teamCount = 'Enter a whole number for team size.';
       } else {
         parsedTeamCount = teamCount;
       }
     } else {
-      const age = parseStrictPositiveInt(draft.ageOnEventDay);
+      const age = parseStrictPositiveInt(activeDraft.ageOnEventDay);
       if (age === null) {
         errors.ageOnEventDay = 'Enter a valid whole-number age on event day.';
       } else {
@@ -234,30 +267,30 @@ export function Participation({
         ? {
             submissionId: currentSubmissionId,
             mode: 'attendance' as const,
-            fullName: draft.fullName.trim(),
-            phone: draft.phone.trim(),
+            fullName: activeDraft.fullName.trim(),
+            phone: activeDraft.phone.trim(),
             guestCount: parsedGuestCount,
-            consent: draft.consent,
-            website: draft.website,
+            consent: activeDraft.consent,
+            website: activeDraft.website,
             ...(turnstileSiteKey && turnstileToken ? { turnstileToken } : {}),
           }
         : {
             submissionId: currentSubmissionId,
             mode: 'competition' as const,
-            fullName: draft.fullName.trim(),
-            phone: draft.phone.trim(),
+            fullName: activeDraft.fullName.trim(),
+            phone: activeDraft.phone.trim(),
             competitionId: selectedCompetition.id,
             ...(selectedCompetition.id === 'women-tug-of-war'
               ? {
-                  teamName: draft.teamName.trim(),
+                  teamName: activeDraft.teamName.trim(),
                   teamCount: parsedTeamCount,
                 }
               : {
                   ageOnEventDay: parsedAge,
                 }),
             eligibilityConfirmed: true,
-            consent: draft.consent,
-            website: draft.website,
+            consent: activeDraft.consent,
+            website: activeDraft.website,
             ...(turnstileSiteKey && turnstileToken ? { turnstileToken } : {}),
           };
 
@@ -276,7 +309,7 @@ export function Participation({
       }
     }
 
-    if (!normalizeIndianPhone(draft.phone)) {
+    if (!normalizeIndianPhone(activeDraft.phone)) {
       errors.phone = 'Enter a valid 10-digit Indian mobile number (+91).';
     }
 
@@ -309,7 +342,8 @@ export function Participation({
     submitting ||
     outcomes.competition?.kind === 'received' ||
     outcomes.competition?.kind === 'already_received' ||
-    outcomes.competition?.kind === 'unconfirmed';
+    outcomes.competition?.kind === 'unconfirmed' ||
+    pendingRetryPayloads.competition !== null;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -318,8 +352,8 @@ export function Participation({
     setFieldErrors({});
     setFormBannerError(null);
 
-    const preservedRetryPayload =
-      outcomes[mode]?.kind === 'unconfirmed' ? pendingRetryPayloads[mode] : null;
+    const preservedRetryPayload = pendingRetryPayloads[mode];
+    const isUncertainRetry = preservedRetryPayload !== null;
 
     let payloadToSend: RegistrationPayload;
     if (preservedRetryPayload) {
@@ -350,24 +384,44 @@ export function Participation({
     setSubmitting(true);
     try {
       const result = await submitRegistration(payloadToSend);
-      setOutcomes((prev) => ({ ...prev, [mode]: result }));
-      setPendingRetryPayloads((prev) => ({
-        ...prev,
-        [mode]: result.kind === 'unconfirmed' ? payloadToSend : null,
-      }));
 
-      if (result.kind === 'validation_error') {
-        setFieldErrors(result.fieldErrors ?? {});
-        setFormBannerError(result.message);
-        if (result.fieldErrors) {
-          focusFirstInvalidField(result.fieldErrors);
+      if (result.kind === 'received' || result.kind === 'already_received') {
+        setPendingRetryPayloads((prev) => ({ ...prev, [mode]: null }));
+        setOutcomes((prev) => ({ ...prev, [mode]: result }));
+      } else if (result.kind === 'unconfirmed') {
+        setPendingRetryPayloads((prev) => ({ ...prev, [mode]: payloadToSend }));
+        setOutcomes((prev) => ({ ...prev, [mode]: result }));
+      } else if (isUncertainRetry) {
+        if (result.kind === 'conflict') {
+          setPendingRetryPayloads((prev) => ({ ...prev, [mode]: null }));
+          setOutcomes((prev) => ({ ...prev, [mode]: result }));
+          setFormBannerError(result.message);
+        } else {
+          setOutcomes((prev) => ({
+            ...prev,
+            [mode]: {
+              kind: 'unconfirmed',
+              submissionId: payloadToSend.submissionId,
+              message: result.message,
+            },
+          }));
+          setFormBannerError(result.message);
         }
-      } else if (
-        result.kind === 'conflict' ||
-        result.kind === 'rate_limited' ||
-        result.kind === 'unavailable'
-      ) {
-        setFormBannerError(result.message);
+      } else {
+        setOutcomes((prev) => ({ ...prev, [mode]: result }));
+        if (result.kind === 'validation_error') {
+          setFieldErrors(result.fieldErrors ?? {});
+          setFormBannerError(result.message);
+          if (result.fieldErrors) {
+            focusFirstInvalidField(result.fieldErrors);
+          }
+        } else if (
+          result.kind === 'conflict' ||
+          result.kind === 'rate_limited' ||
+          result.kind === 'unavailable'
+        ) {
+          setFormBannerError(result.message);
+        }
       }
 
       if (turnstileSiteKey && result.kind !== 'unconfirmed') {
@@ -468,9 +522,8 @@ export function Participation({
     }
 
     const isDraftLocked =
-      submitting ||
-      (modeOutcome?.kind === 'unconfirmed' &&
-        pendingRetryPayloads[currentMode] !== null);
+      submitting || pendingRetryPayloads[currentMode] !== null;
+    const shownDraft = getDisplayedDraft(currentMode);
 
     const nameId =
       currentMode === 'attendance' ? 'full-name-attendance' : 'full-name-comp';
@@ -499,9 +552,21 @@ export function Participation({
           <div
             id={summaryId}
             role="alert"
-            className="border border-[var(--error)] bg-[var(--paper)] px-4 py-3 text-sm font-medium text-[var(--error)]"
+            className="border border-[var(--error)] bg-[var(--paper)] px-4 py-3 text-sm font-medium text-[var(--error)] flex flex-col gap-2.5"
           >
-            {formBannerError}
+            <span>{formBannerError}</span>
+            {outcomes[currentMode]?.kind === 'conflict' && (
+              <Button
+                type="button"
+                size="compact"
+                variant="outline"
+                disabled={submitting}
+                onClick={resetForNextSubmission}
+                className="self-start"
+              >
+                Start fresh with new token
+              </Button>
+            )}
           </div>
         )}
 
@@ -520,9 +585,9 @@ export function Participation({
             type="text"
             tabIndex={-1}
             autoComplete="off"
-            value={draft.website}
+            value={shownDraft.website}
             onChange={(event) =>
-              setDraft((prev) => ({ ...prev, website: event.target.value }))
+              updateDraft(currentMode, { website: event.target.value })
             }
           />
         </div>
@@ -539,9 +604,9 @@ export function Participation({
               required
               disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.fullName)}
-              value={draft.fullName}
+              value={shownDraft.fullName}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, fullName: event.target.value }))
+                updateDraft(currentMode, { fullName: event.target.value })
               }
             />
             {fieldErrors.fullName && (
@@ -562,9 +627,9 @@ export function Participation({
               required
               disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.phone)}
-              value={draft.phone}
+              value={shownDraft.phone}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, phone: event.target.value }))
+                updateDraft(currentMode, { phone: event.target.value })
               }
             />
             {fieldErrors.phone && (
@@ -588,9 +653,9 @@ export function Participation({
               required
               disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.guestCount)}
-              value={draft.guestCount}
+              value={shownDraft.guestCount}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, guestCount: event.target.value }))
+                updateDraft(currentMode, { guestCount: event.target.value })
               }
             />
             {fieldErrors.guestCount && (
@@ -611,9 +676,9 @@ export function Participation({
                 required
                 disabled={isDraftLocked}
                 aria-invalid={Boolean(fieldErrors.teamName)}
-                value={draft.teamName}
+                value={shownDraft.teamName}
                 onChange={(event) =>
-                  setDraft((prev) => ({ ...prev, teamName: event.target.value }))
+                  updateDraft(currentMode, { teamName: event.target.value })
                 }
               />
               {fieldErrors.teamName && (
@@ -632,9 +697,9 @@ export function Participation({
                 required
                 disabled={isDraftLocked}
                 aria-invalid={Boolean(fieldErrors.teamCount)}
-                value={draft.teamCount}
+                value={shownDraft.teamCount}
                 onChange={(event) =>
-                  setDraft((prev) => ({ ...prev, teamCount: event.target.value }))
+                  updateDraft(currentMode, { teamCount: event.target.value })
                 }
               />
               {fieldErrors.teamCount && (
@@ -657,9 +722,9 @@ export function Participation({
               required
               disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.ageOnEventDay)}
-              value={draft.ageOnEventDay}
+              value={shownDraft.ageOnEventDay}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, ageOnEventDay: event.target.value }))
+                updateDraft(currentMode, { ageOnEventDay: event.target.value })
               }
             />
             {fieldErrors.ageOnEventDay && (
@@ -674,10 +739,10 @@ export function Participation({
           <input
             id={consentId}
             type="checkbox"
-            checked={draft.consent}
+            checked={shownDraft.consent}
             disabled={isDraftLocked}
             onChange={(event) =>
-              setDraft((prev) => ({ ...prev, consent: event.target.checked }))
+              updateDraft(currentMode, { consent: event.target.checked })
             }
             aria-invalid={Boolean(fieldErrors.consent)}
             className="mt-0.5 size-5 shrink-0 accent-[var(--wine)] border border-[var(--control-border)] cursor-pointer"

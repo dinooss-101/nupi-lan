@@ -179,3 +179,10 @@
   3. `server/registration/handler.ts` (`54`): Evicted expired client rate-limit buckets on every `check()` and bounded `buckets` at `10,000` entries.
   4. `server/registration/handler.ts` (`333`) & `server/registration/store.ts`: Added per-`(store, submissionId)` `withSubmissionLock` async mutex around `findBySubmissionId` + `appendRow` plus idempotent duplicate detection inside `InMemoryRegistrationStore.appendRow`.
 - **Full Suite (`pnpm verify`)**: **PASS** — `tsc --noEmit` clean; `content:verify` passed (`35` hashes, `0 rounded-*` violations); `pnpm test` (`41/41` pass across `7` suites, `0` failures, including 2 new tests for concurrent `submissionId` serialization and expired rate-limit bucket eviction); `pnpm build` (`657` modules in `1.32s`, initial JS `543.12 kB` / `164.06 kB` gzip < `180 kB`, CSS `50.68 kB` / `9.91 kB` gzip, `93,541` chars prerendered); `pnpm test:e2e` (`4/4` pass across `2` suites).
+
+## 20. Per-Mode Registration Drafts & Retry Recovery Hardening (2026-12-09)
+
+- **Fixes (`src/sections/Participation.tsx`):**
+  - Replaced shared `draft` state with per-mode `drafts` (`attendance` and `competition`) and rendered locked inputs from `pendingRetryPayloads[currentMode]` so retrying an unconfirmed entry never displays cross-tab field edits.
+  - Preserved `pendingRetryPayloads[mode]` and uncertain recovery controls on transient `rate_limited`, `unavailable`, `network_error`, or `validation_error` retries; exposed `"Start fresh with new token"` inside `conflict` error banners as well.
+- **Full Suite (`pnpm verify`)**: **PASS** — `tsc --noEmit` clean; `content:verify` passed (`35` hashes, `0 rounded-*` violations); `pnpm test` (`41/41` pass across `7` suites, `0` fail); `pnpm build` (`657` modules in `1.13s`, initial JS `544.05 kB` / `164.24 kB` gzip, CSS `50.68 kB` / `9.91 kB` gzip, `93,541` chars prerendered into `dist/index.html`); `pnpm test:e2e` (`4/4` pass across `2` suites).
