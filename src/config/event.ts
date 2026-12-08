@@ -78,6 +78,7 @@ export interface EventConfig {
   }[];
   readonly designCredit: string;
   readonly refreshmentsAcknowledgment: {
+    readonly sponsorName: string;
     readonly text: string;
     readonly approved: boolean;
   };
@@ -142,11 +143,16 @@ export const EVENT_CONFIG: EventConfig = {
       shortName: 'MSAD',
       fullName: "Manipur Students' Association Delhi",
     },
+    {
+      shortName: 'Meitei Heritage',
+      fullName: 'Meitei Heritage',
+    },
   ],
   designCredit: 'Designed by DMCC Team',
   refreshmentsAcknowledgment: {
+    sponsorName: 'Wari',
     text: 'Refreshments partly sponsored by Wari',
-    approved: false,
+    approved: true,
   },
   registration: {
     open: false,
@@ -360,9 +366,9 @@ export const RELEASE_GATE_ITEMS: readonly PublicationGateItem[] = [
   },
   {
     key: 'hostEligibilityApproved',
-    label: 'Zero-cost host eligibility & sponsor/prize sign-off',
+    label: 'Hosting, sponsor & competition prize sign-off',
     status: EVENT_CONFIG.publicationGates.hostEligibilityApproved ? 'approved' : 'pending',
     detail:
-      'Verify eligible free hosting plan terms (no billing enabled) and confirm refreshments sponsor acknowledgment (Wari) or cash prize publication.',
+      'Firebase Spark static Hosting ($0) and Wari refreshments sponsor approved; cash prize publication and registration form URL / Google Sheets endpoint pending.',
   },
 ];

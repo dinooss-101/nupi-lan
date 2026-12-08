@@ -117,6 +117,8 @@ const checkedPublicAssets = [
   BRAND_ASSETS.logos.nupi.src,
   BRAND_ASSETS.logos.dmcc.src,
   BRAND_ASSETS.logos.msad.src,
+  BRAND_ASSETS.logos.meiteiHeritage.src,
+  BRAND_ASSETS.logos.wari.src,
   ...HISTORICAL_SCENES.map((s) => s.src),
   ...HISTORICAL_SCENES.map((s) => s.croppedSrc),
   ...PORTRAIT_RECORDS.map((p) => p.croppedSrc),

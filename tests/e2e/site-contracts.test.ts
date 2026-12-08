@@ -50,6 +50,8 @@ describe('Built artifact & prerender SEO contracts (SEO-01, DATA-01, PERF-01)', 
     assert.ok(html.includes('M5VX+MXX'));
     assert.ok(html.includes('https://maps.app.goo.gl/jMRM7NmNkiN83x5H9'));
     assert.ok(html.includes('Open Google Maps directions'));
+    assert.ok(html.includes('Meitei Heritage'));
+    assert.ok(html.includes('Refreshments partly sponsored by Wari'));
 
     const ldMatch = html.match(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,

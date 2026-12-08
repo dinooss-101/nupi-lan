@@ -15,6 +15,11 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   const { logos } = BRAND_ASSETS;
+  const poweredByItems = [
+    { ...EVENT_CONFIG.poweredBy[0], logo: logos.dmcc },
+    { ...EVENT_CONFIG.poweredBy[1], logo: logos.msad },
+    { ...EVENT_CONFIG.poweredBy[2], logo: logos.meiteiHeritage },
+  ] as const;
 
   return (
     <footer
@@ -48,85 +53,96 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Official Organisation & Partner Credits */}
-        <div className="my-10 grid grid-cols-1 gap-8 border-y border-[var(--white)]/20 py-10 md:grid-cols-12">
-          <div className="md:col-span-5 flex flex-col gap-4">
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--white)]/75">
-              Organised by
-            </p>
-            <div className="flex items-center gap-4">
-              <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
-                <img
-                  src={logos.nupi.src}
-                  alt={logos.nupi.alt}
-                  width={logos.nupi.width}
-                  height={logos.nupi.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="block size-14 object-contain"
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="font-sans text-base font-semibold text-[var(--white)]">
-                  {EVENT_CONFIG.organiser.shortName}
-                </p>
-                <p className="text-sm leading-snug text-[var(--white)]/80">
-                  {EVENT_CONFIG.organiser.fullName}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="md:col-span-7 flex flex-col gap-4 md:border-l md:border-[var(--white)]/20 md:pl-8">
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--white)]/75">
-              Powered by
-            </p>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {/* Official Organisation, Partners & Refreshments Sponsor Credits */}
+        <div className="my-10 border-y border-[var(--white)]/20 py-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4 flex flex-col gap-4">
+              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--white)]/75">
+                Organised by
+              </p>
               <div className="flex items-center gap-4">
                 <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
                   <img
-                    src={logos.dmcc.src}
-                    alt={logos.dmcc.alt}
-                    width={logos.dmcc.width}
-                    height={logos.dmcc.height}
-                    loading="lazy"
+                    src={logos.nupi.src}
+                    alt={logos.nupi.alt}
+                    width={logos.nupi.width}
+                    height={logos.nupi.height}
+                    loading="eager"
                     decoding="async"
                     className="block size-14 object-contain"
                   />
                 </div>
                 <div className="min-w-0">
                   <p className="font-sans text-base font-semibold text-[var(--white)]">
-                    {EVENT_CONFIG.poweredBy[0].shortName}
+                    {EVENT_CONFIG.organiser.shortName}
                   </p>
                   <p className="text-sm leading-snug text-[var(--white)]/80">
-                    {EVENT_CONFIG.poweredBy[0].fullName}
+                    {EVENT_CONFIG.organiser.fullName}
                   </p>
                 </div>
               </div>
+            </div>
 
+            <div className="lg:col-span-8 flex flex-col gap-4 lg:border-l lg:border-[var(--white)]/20 lg:pl-8">
+              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--white)]/75">
+                Powered by
+              </p>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {poweredByItems.map((partner) => (
+                  <div key={partner.shortName} className="flex items-center gap-4">
+                    <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
+                      <img
+                        src={partner.logo.src}
+                        alt={partner.logo.alt}
+                        width={partner.logo.width}
+                        height={partner.logo.height}
+                        loading="eager"
+                        decoding="async"
+                        className="block size-14 object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-sans text-base font-semibold text-[var(--white)]">
+                        {partner.shortName}
+                      </p>
+                      <p className="text-sm leading-snug text-[var(--white)]/80">
+                        {partner.fullName}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {EVENT_CONFIG.refreshmentsAcknowledgment.approved ? (
+            <div className="mt-8 border-t border-[var(--white)]/15 pt-8 flex flex-col gap-4">
+              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--white)]/75">
+                Refreshments Sponsor
+              </p>
               <div className="flex items-center gap-4">
                 <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
                   <img
-                    src={logos.msad.src}
-                    alt={logos.msad.alt}
-                    width={logos.msad.width}
-                    height={logos.msad.height}
-                    loading="lazy"
+                    src={logos.wari.src}
+                    alt={logos.wari.alt}
+                    width={logos.wari.width}
+                    height={logos.wari.height}
+                    loading="eager"
                     decoding="async"
                     className="block size-14 object-contain"
                   />
                 </div>
                 <div className="min-w-0">
                   <p className="font-sans text-base font-semibold text-[var(--white)]">
-                    {EVENT_CONFIG.poweredBy[1].shortName}
+                    {EVENT_CONFIG.refreshmentsAcknowledgment.sponsorName}
                   </p>
                   <p className="text-sm leading-snug text-[var(--white)]/80">
-                    {EVENT_CONFIG.poweredBy[1].fullName}
+                    {EVENT_CONFIG.refreshmentsAcknowledgment.text}
                   </p>
                 </div>
               </div>
             </div>
-          </div>
+          ) : null}
         </div>
 
         <Separator className="mb-6 bg-[var(--white)]/15" />

@@ -56,7 +56,7 @@ _Proposed consent text: "I agree that NUPI Delhi may use the information I provi
 
 ### Should "Refreshments partly sponsored by Wari" be published in the footer?
 
->
+> Approved (2026-12-09): Refreshments sponsor Wari and logo enabled in footer alongside Powered by DMCC, MSAD & Meitei Heritage.
 
 ## 4. Archival Reproduction & Captions
 

@@ -11,6 +11,7 @@ import {
 
 const DIST_HTML_PATH = path.resolve(process.cwd(), 'dist/index.html');
 const DIST_AISTUDIO_DIR = path.resolve(process.cwd(), 'dist/assets/aistudio');
+const DIST_RAW_LOGO_DIR = path.resolve(process.cwd(), 'dist/assets/logo');
 
 /**
  * Keep only the aistudio images directly referenced by approved runtime data
@@ -25,6 +26,8 @@ function pruneUnreferencedDistAistudioAssets(): number {
     BRAND_ASSETS.logos.nupi.src,
     BRAND_ASSETS.logos.dmcc.src,
     BRAND_ASSETS.logos.msad.src,
+    BRAND_ASSETS.logos.meiteiHeritage.src,
+    BRAND_ASSETS.logos.wari.src,
     ...HISTORICAL_SCENES.map((scene) => scene.src),
     ...PORTRAIT_RECORDS.map((portrait) => portrait.src),
   ];
@@ -45,6 +48,13 @@ function pruneUnreferencedDistAistudioAssets(): number {
       removedCount += 1;
     }
   }
+
+  // Raw uploaded logo originals stay in public/assets/logo/ while runtime serves WebP crops
+  if (fs.existsSync(DIST_RAW_LOGO_DIR)) {
+    fs.rmSync(DIST_RAW_LOGO_DIR, { recursive: true, force: true });
+    removedCount += 1;
+  }
+
   return removedCount;
 }
 

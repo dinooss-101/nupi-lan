@@ -75,7 +75,9 @@ test('Confirmed venue pin is active while unapproved registration/contact gates 
   assert.equal(EVENT_CONFIG.publicationGates.venuePinApproved, true);
   assert.equal(EVENT_CONFIG.contacts.approved, false);
   assert.equal(EVENT_CONFIG.contacts.publicNumbers.length, 0);
-  assert.equal(EVENT_CONFIG.refreshmentsAcknowledgment.approved, false);
+  assert.equal(EVENT_CONFIG.refreshmentsAcknowledgment.approved, true);
+  assert.equal(EVENT_CONFIG.refreshmentsAcknowledgment.sponsorName, 'Wari');
+  assert.equal(EVENT_CONFIG.poweredBy.length, 3);
   assert.equal(RELEASE_GATE_ITEMS.length, 8);
   const pendingGates = RELEASE_GATE_ITEMS.filter((item) => item.status === 'pending');
   assert.equal(pendingGates.length, 7);
@@ -96,6 +98,8 @@ test('Hero mural, logos, and 4 historical scene assets resolve cleanly on disk',
     BRAND_ASSETS.logos.nupi.src,
     BRAND_ASSETS.logos.dmcc.src,
     BRAND_ASSETS.logos.msad.src,
+    BRAND_ASSETS.logos.meiteiHeritage.src,
+    BRAND_ASSETS.logos.wari.src,
     ...HISTORICAL_SCENES.map((s) => s.src),
   ];
 

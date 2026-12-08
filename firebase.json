@@ -10,7 +10,8 @@
       "assets/aistudio/*.json",
       "assets/aistudio/*.csv",
       "assets/aistudio/*.example",
-      "assets/aistudio/*.png"
+      "assets/aistudio/*.png",
+      "assets/logo/**"
     ],
     "cleanUrls": true,
     "trailingSlash": false,

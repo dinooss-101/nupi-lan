@@ -158,9 +158,10 @@ export function buildCalendarIcs(config: EventConfig, siteUrl?: string): string 
     ? `${config.venue.name}, ${config.venue.address}`
     : `${config.venue.name}, ${config.venue.address} (Entrance gate pending confirmation)`;
 
+  const poweredByNames = config.poweredBy.map((partner) => partner.shortName).join(', ');
   const descriptionText =
     `10:00 AM IST start (Vote of Thanks begins 03:00 PM IST). ` +
-    `Organised by ${config.organiser.fullName}. Powered by DMCC & MSAD.` +
+    `Organised by ${config.organiser.fullName}. Powered by ${poweredByNames}.` +
     (config.endAt ? '' : ' End time is not fixed; arrival from 10:00 AM IST.');
 
   const lines: string[] = [
