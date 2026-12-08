@@ -40,6 +40,7 @@ export interface StoredRegistration {
 
 export type AppendOutcome =
   | { kind: 'appended' }
+  | { kind: 'already_exists'; existing: StoredRegistration }
   | { kind: 'ambiguous' }
   | { kind: 'unavailable' };
 
@@ -143,6 +144,11 @@ export class InMemoryRegistrationStore implements RegistrationStore {
   ): Promise<AppendOutcome> {
     if (this.mode === 'ambiguous') return { kind: 'ambiguous' };
     if (this.mode === 'unavailable') return { kind: 'unavailable' };
+
+    const existing = this.bySubmissionId.get(meta.submissionId);
+    if (existing) {
+      return { kind: 'already_exists', existing };
+    }
 
     this.rows.push(row);
     this.bySubmissionId.set(meta.submissionId, meta);
