@@ -97,12 +97,12 @@ export function Hero() {
               <div className="archival-frame border border-border bg-card">
                 <picture>
                   <source
-                    srcSet="/assets/optimized/hero_mural_640.webp 640w, /assets/optimized/hero_mural_960.webp 960w, /assets/optimized/hero_mural.webp 1448w"
+                    srcSet="/assets/optimized/hero_mural_640.webp?v=20261209 640w, /assets/optimized/hero_mural_960.webp?v=20261209 960w, /assets/optimized/hero_mural.webp?v=20261209 1448w"
                     sizes="(max-width: 1023px) calc(100vw - 48px), min(40vw, 472px)"
                     type="image/webp"
                   />
                   <img
-                    src={heroMural.src}
+                    src={`${heroMural.src}?v=20261209`}
                     alt={heroMural.alt}
                     width={heroMural.width}
                     height={heroMural.height}
