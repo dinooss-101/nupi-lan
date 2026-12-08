@@ -22,7 +22,6 @@ import {
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  ExpandAngularIcon,
 } from '../components/ui/icons';
 
 // 11 portraits + 1 always-visible "Known and unknown" tribute = 12 tiles (clean across 1/2/3/4/6 columns).
@@ -31,6 +30,7 @@ const INITIAL_PREVIEW_COUNT = 11;
 export function Memorial() {
   const [showAll, setShowAll] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [showOriginalScan, setShowOriginalScan] = useState(false);
   const { refreshScrollChoreography } = useMotionStage();
 
   useEffect(() => {
@@ -140,7 +140,7 @@ export function Memorial() {
         <div
           id="imas-archive-grid"
           data-testid="imas-archive-grid"
-          className="mt-10 grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10"
+          className="mt-10 grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"
         >
           {visiblePortraits.map((portrait, idx) => (
             <figure
@@ -150,42 +150,45 @@ export function Memorial() {
             >
               <button
                 type="button"
-                onClick={() => setSelectedIndex(idx)}
+                onClick={() => {
+                  setShowOriginalScan(false);
+                  setSelectedIndex(idx);
+                }}
                 aria-label={`View archival portrait of ${portrait.displayName}`}
-                className="group relative block w-full border border-[var(--control-border)] bg-[var(--paper-subtle)] text-left cursor-pointer hover:border-[var(--wine)] transition-colors duration-150"
+                className="group relative block w-full bg-[var(--paper-subtle)] text-left cursor-pointer"
               >
-                <div className="archival-frame">
+                <div className="archival-frame relative overflow-hidden aspect-[390/530]">
                   <img
-                    src={portrait.src}
+                    src={portrait.croppedSrc}
                     alt={`Archival photograph of ${portrait.displayName} (E-Pao 2016 gallery)`}
-                    width={portrait.width}
-                    height={portrait.height}
+                    width={portrait.croppedWidth}
+                    height={portrait.croppedHeight}
                     loading="lazy"
                     decoding="async"
-                    className="block aspect-[424/637] w-full h-auto object-contain"
+                    className="block h-full w-full object-cover object-top"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#161211]/92 via-[#161211]/62 to-transparent px-3 pb-3 pt-14"
+                  >
+                    <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/80 tabular-nums">
+                      Record {String(idx + 1).padStart(2, '0')}
+                    </p>
+                    <p className="mt-0.5 font-sans text-[13px] sm:text-sm font-semibold leading-[1.3] text-[var(--white)] break-words">
+                      {portrait.displayName}
+                    </p>
+                    {portrait.captionCorrectionRequestedByCommittee && (
+                      <p className="mt-0.5 text-[11px] leading-[1.3] text-[var(--white)]/80">
+                        Caption updated per committee
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--wine)] transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
                   />
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center gap-1 absolute right-0 bottom-0 border-t border-l border-[var(--control-border)] bg-[var(--paper)]/95 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink)] group-hover:border-[var(--wine)] group-hover:text-[var(--wine)] transition-colors duration-150"
-                >
-                  <ExpandAngularIcon size={11} />
-                  <span>View</span>
-                </span>
               </button>
-              <figcaption className="mt-3 flex flex-col gap-1">
-                <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
-                  Record {String(idx + 1).padStart(2, '0')}
-                </span>
-                <p className="font-sans text-sm font-semibold leading-[1.45] text-[var(--ink)] break-words">
-                  {portrait.displayName}
-                </p>
-                {portrait.captionCorrectionRequestedByCommittee && (
-                  <p className="text-xs leading-[1.4] text-[var(--muted)]">
-                    Caption updated per committee request
-                  </p>
-                )}
-              </figcaption>
             </figure>
           ))}
 
@@ -193,27 +196,27 @@ export function Memorial() {
           <BlurFade delay={0.08} offset={8} className="min-w-0">
             <div
               data-motion-portrait
-              className="relative overflow-hidden flex flex-col justify-between border border-[var(--wine)] bg-[var(--wine)] p-5 text-[var(--white)] aspect-[424/637] min-w-0"
+              className="relative overflow-hidden flex flex-col justify-between gap-1.5 bg-[var(--wine)] p-3.5 2xl:p-4 text-[var(--white)] aspect-[390/530] min-w-0"
             >
               <StripedPattern
                 width={14}
                 height={14}
                 className="text-[var(--white)]/10"
               />
-              <p className="relative z-10 text-xs font-semibold tracking-[0.12em] uppercase text-[var(--white)]/85">
+              <p className="relative z-10 text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/85">
                 Remembering our Imas
               </p>
-              <div className="relative z-10 flex flex-col gap-3">
-                <p className="font-serif text-2xl font-semibold leading-tight">
+              <div className="relative z-10 flex flex-col gap-1.5">
+                <p className="font-serif text-[19px] 2xl:text-[22px] font-semibold leading-tight">
                   Known and unknown
                 </p>
-                <div aria-hidden="true" className="h-px w-10 bg-[var(--white)]/50" />
-                <p className="text-sm leading-relaxed text-[var(--white)]/90">
+                <div aria-hidden="true" className="h-px w-8 bg-[var(--white)]/50" />
+                <p className="text-xs 2xl:text-[13px] leading-[1.35] text-[var(--white)]/90">
                   For every Ima whose courage shaped our history and whose story remains unrecorded.
                 </p>
               </div>
-              <p className="relative z-10 text-xs text-[var(--white)]/85 tabular-nums">
-                {PORTRAIT_RECORDS.length} archival records available
+              <p className="relative z-10 text-[11px] text-[var(--white)]/85 tabular-nums whitespace-nowrap">
+                {PORTRAIT_RECORDS.length} archival records
               </p>
             </div>
           </BlurFade>
@@ -248,7 +251,10 @@ export function Memorial() {
       <Dialog
         open={selectedPortrait !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedIndex(null);
+          if (!open) {
+            setSelectedIndex(null);
+            setShowOriginalScan(false);
+          }
         }}
       >
         <DialogContent>
@@ -266,7 +272,7 @@ export function Memorial() {
               </DialogHeader>
 
               <m.div
-                key={selectedPortrait.id}
+                key={`${selectedPortrait.id}-${showOriginalScan ? 'orig' : 'crop'}`}
                 initial={{ opacity: 0.85, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
@@ -274,22 +280,33 @@ export function Memorial() {
                 <ArchivalLens
                   ariaLabel={`Zoomable portrait of ${selectedPortrait.displayName}`}
                 >
-                  <div className="p-2 bg-[var(--paper-subtle)]">
+                  <div className="bg-[var(--paper-subtle)]">
                     <img
-                      src={selectedPortrait.src}
+                      src={showOriginalScan ? selectedPortrait.src : selectedPortrait.croppedSrc}
                       alt={`Archival photograph of ${selectedPortrait.displayName}`}
-                      width={selectedPortrait.width}
-                      height={selectedPortrait.height}
-                      className="mx-auto block max-h-[50vh] w-auto object-contain"
+                      width={showOriginalScan ? selectedPortrait.width : selectedPortrait.croppedWidth}
+                      height={showOriginalScan ? selectedPortrait.height : selectedPortrait.croppedHeight}
+                      className="mx-auto block max-h-[52vh] w-auto object-contain"
                     />
                   </div>
                 </ArchivalLens>
               </m.div>
 
               <div className="flex flex-col gap-2 border-t border-[var(--stone)] pt-4">
-                <DialogDescription>
-                  {selectedPortrait.attribution}
-                </DialogDescription>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <DialogDescription className="flex-1">
+                    {selectedPortrait.attribution}
+                  </DialogDescription>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="compact"
+                    aria-pressed={showOriginalScan}
+                    onClick={() => setShowOriginalScan((prev) => !prev)}
+                  >
+                    {showOriginalScan ? 'Show clean portrait' : 'View original plaque scan'}
+                  </Button>
+                </div>
                 {selectedPortrait.captionCorrectionRequestedByCommittee &&
                   selectedPortrait.originalCaptionName && (
                     <p className="text-xs leading-relaxed text-[var(--ink)]">

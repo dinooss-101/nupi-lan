@@ -118,6 +118,8 @@ const checkedPublicAssets = [
   BRAND_ASSETS.logos.dmcc.src,
   BRAND_ASSETS.logos.msad.src,
   ...HISTORICAL_SCENES.map((s) => s.src),
+  ...HISTORICAL_SCENES.map((s) => s.croppedSrc),
+  ...PORTRAIT_RECORDS.map((p) => p.croppedSrc),
 ];
 for (const assetUrl of checkedPublicAssets) {
   const diskFile = path.join(ROOT, 'public', assetUrl.replace(/^\//, ''));

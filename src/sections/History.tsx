@@ -5,7 +5,6 @@ import {
   HISTORICAL_SCENES,
   HISTORICAL_SOURCES,
 } from '../content/approved';
-import { Badge } from '../components/ui/badge';
 import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
 import { ArchivalLens } from '../components/ui/lens';
@@ -23,12 +22,12 @@ import { Separator } from '../components/ui/separator';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  ExpandAngularIcon,
   ExternalLinkIcon,
 } from '../components/ui/icons';
 
 export function History() {
   const [activeSceneIndex, setActiveSceneIndex] = useState<number | null>(null);
+  const [showOriginalScan, setShowOriginalScan] = useState(false);
 
   const activeScene =
     activeSceneIndex !== null ? HISTORICAL_SCENES[activeSceneIndex] : null;
@@ -164,7 +163,7 @@ export function History() {
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {HISTORICAL_SCENES.map((scene, index) => (
               <figure
                 key={scene.id}
@@ -173,40 +172,40 @@ export function History() {
               >
                 <button
                   type="button"
-                  onClick={() => setActiveSceneIndex(index)}
+                  onClick={() => {
+                    setShowOriginalScan(false);
+                    setActiveSceneIndex(index);
+                  }}
                   aria-label={`Inspect archival photograph: ${scene.caption}`}
-                  className="group relative block w-full border border-[var(--control-border)] bg-[var(--paper-subtle)] text-left cursor-pointer hover:border-[var(--wine)] transition-colors duration-150"
+                  className="group relative block w-full bg-[var(--paper-subtle)] text-left cursor-pointer"
                 >
-                  <div className="archival-frame">
+                  <div className="archival-frame relative overflow-hidden">
                     <img
-                      src={scene.src}
+                      src={scene.croppedSrc}
                       alt={scene.caption}
-                      width={scene.width}
-                      height={scene.height}
+                      width={scene.croppedWidth}
+                      height={scene.croppedHeight}
                       loading="lazy"
                       decoding="async"
-                      className="block aspect-[850/566] w-full h-auto object-contain"
+                      className="block aspect-[16/10] w-full h-auto object-cover object-center"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#161211]/92 via-[#161211]/60 to-transparent px-3.5 pb-3 pt-12"
+                    >
+                      <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/80 tabular-nums">
+                        Plate 0{index + 1} · {scene.yearLabel}
+                      </p>
+                      <p className="mt-0.5 text-[13px] font-medium leading-[1.35] text-[var(--white)]">
+                        {scene.caption}
+                      </p>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--wine)] transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
                     />
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex items-center gap-1.5 absolute right-0 bottom-0 border-t border-l border-[var(--control-border)] bg-[var(--paper)]/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink)] group-hover:border-[var(--wine)] group-hover:text-[var(--wine)] transition-colors duration-150"
-                  >
-                    <ExpandAngularIcon size={12} />
-                    <span>Inspect</span>
-                  </span>
                 </button>
-                <figcaption className="mt-3 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
-                      Plate 0{index + 1}
-                    </span>
-                    <Badge variant="secondary">{scene.yearLabel}</Badge>
-                  </div>
-                  <p className="text-[13px] sm:text-sm leading-[1.45] text-[var(--ink)]">
-                    {scene.caption}
-                  </p>
-                </figcaption>
               </figure>
             ))}
           </div>
@@ -240,7 +239,10 @@ export function History() {
       <Dialog
         open={activeScene !== null}
         onOpenChange={(open) => {
-          if (!open) setActiveSceneIndex(null);
+          if (!open) {
+            setActiveSceneIndex(null);
+            setShowOriginalScan(false);
+          }
         }}
       >
         <DialogContent>
@@ -258,7 +260,7 @@ export function History() {
               </DialogHeader>
 
               <m.div
-                key={activeScene.id}
+                key={`${activeScene.id}-${showOriginalScan ? 'orig' : 'crop'}`}
                 initial={{ opacity: 0.85, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
@@ -267,16 +269,29 @@ export function History() {
                   ariaLabel={`Zoomable archival plate: ${activeScene.caption}`}
                 >
                   <img
-                    src={activeScene.src}
+                    src={showOriginalScan ? activeScene.src : activeScene.croppedSrc}
                     alt={activeScene.caption}
-                    width={activeScene.width}
-                    height={activeScene.height}
+                    width={showOriginalScan ? activeScene.width : activeScene.croppedWidth}
+                    height={showOriginalScan ? activeScene.height : activeScene.croppedHeight}
                     className="block w-full h-auto object-contain"
                   />
                 </ArchivalLens>
               </m.div>
 
-              <DialogDescription>{activeScene.attribution}</DialogDescription>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <DialogDescription className="flex-1">
+                  {activeScene.attribution}
+                </DialogDescription>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="compact"
+                  aria-pressed={showOriginalScan}
+                  onClick={() => setShowOriginalScan((prev) => !prev)}
+                >
+                  {showOriginalScan ? 'Show clean photo' : 'View original plaque scan'}
+                </Button>
+              </div>
 
               <DialogFooter className="flex-row items-center justify-between border-t border-[var(--stone)] pt-4 sm:justify-between">
                 <Button
