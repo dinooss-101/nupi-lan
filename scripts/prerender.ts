@@ -3,8 +3,50 @@ import path from 'node:path';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import App from '../src/App';
+import {
+  BRAND_ASSETS,
+  HISTORICAL_SCENES,
+  PORTRAIT_RECORDS,
+} from '../src/content/approved';
 
 const DIST_HTML_PATH = path.resolve(process.cwd(), 'dist/index.html');
+const DIST_AISTUDIO_DIR = path.resolve(process.cwd(), 'dist/assets/aistudio');
+
+/**
+ * Keep only the aistudio images directly referenced by approved runtime data
+ * so internal directives, seed JSONs with unapproved phone numbers, and
+ * unused poster mockups are never shipped inside the public Hosting bundle.
+ */
+function pruneUnreferencedDistAistudioAssets(): number {
+  if (!fs.existsSync(DIST_AISTUDIO_DIR)) return 0;
+
+  const referencedUrls = [
+    BRAND_ASSETS.heroMural.src,
+    BRAND_ASSETS.logos.nupi.src,
+    BRAND_ASSETS.logos.dmcc.src,
+    BRAND_ASSETS.logos.msad.src,
+    ...HISTORICAL_SCENES.map((scene) => scene.src),
+    ...PORTRAIT_RECORDS.map((portrait) => portrait.src),
+  ];
+
+  const allowedAistudioFiles = new Set(
+    referencedUrls
+      .filter((url) => url.startsWith('/assets/aistudio/'))
+      .map((url) => path.basename(url)),
+  );
+
+  let removedCount = 0;
+  for (const entry of fs.readdirSync(DIST_AISTUDIO_DIR, { withFileTypes: true })) {
+    if (!entry.isFile() || !allowedAistudioFiles.has(entry.name)) {
+      fs.rmSync(path.join(DIST_AISTUDIO_DIR, entry.name), {
+        recursive: true,
+        force: true,
+      });
+      removedCount += 1;
+    }
+  }
+  return removedCount;
+}
 
 function main(): void {
   if (!fs.existsSync(DIST_HTML_PATH)) {
@@ -34,7 +76,10 @@ function main(): void {
   }
 
   fs.writeFileSync(DIST_HTML_PATH, injected, 'utf8');
-  console.log(`Prerendered static HTML into ${DIST_HTML_PATH} (${renderedApp.length} chars).`);
+  const prunedCount = pruneUnreferencedDistAistudioAssets();
+  console.log(
+    `Prerendered static HTML into ${DIST_HTML_PATH} (${renderedApp.length} chars); pruned ${prunedCount} non-runtime files from dist/assets/aistudio.`,
+  );
 }
 
 main();
