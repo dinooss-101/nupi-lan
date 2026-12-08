@@ -1,0 +1,6 @@
+{
+  "name": "Nupi Lan 2026 — 4th Delhi Observation",
+  "description": "Public event and digital heritage website for the 4th Delhi Nupi Lan Observation, organised by Ningols United Progressive Initiative (NUPI Delhi), powered by DMCC & MSAD.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

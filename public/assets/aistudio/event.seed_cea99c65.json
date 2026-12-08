@@ -1,0 +1,155 @@
+{
+  "eventId": "delhi-nupi-lan-2026",
+  "title": "4th Delhi Nupi Lan Observation",
+  "tagline": "Their courage lives in us.",
+  "date": "2026-12-12",
+  "timeZone": "Asia/Kolkata",
+  "startAt": "2026-12-12T10:00:00+05:30",
+  "lastProgrammeStartAt": "2026-12-12T15:00:00+05:30",
+  "endAt": null,
+  "anniversary": 87,
+  "venue": {
+    "name": "Polo Ground, Delhi University",
+    "address": "GTB Nagar, Delhi, India",
+    "confirmed": false,
+    "mapsUrl": null
+  },
+  "organiser": "Ningols United Progressive Initiative (NUPI Delhi)",
+  "poweredBy": [
+    "DMCC",
+    "MSAD"
+  ],
+  "designCredit": "Designed by DMCC Team",
+  "refreshmentsAcknowledgment": {
+    "text": "Refreshments partly sponsored by Wari",
+    "approved": false
+  },
+  "registration": {
+    "open": false,
+    "mode": "disabled",
+    "closeAt": null,
+    "fallbackFormUrl": null,
+    "privacyApproved": false,
+    "consentVersion": null,
+    "minorsAllowed": false,
+    "guestCountMax": null
+  },
+  "contacts": {
+    "approved": false,
+    "phoneNumbersFromFlyer": [
+      "8586960869",
+      "8700607675",
+      "9711619497"
+    ],
+    "whatsappNumber": null
+  },
+  "competitions": [
+    {
+      "id": "women-marathon-18-u40",
+      "printedRule": "18 yrs – below 40 yrs",
+      "proposedMinAgeInclusive": 18,
+      "proposedMaxAgeExclusive": 40,
+      "registrationEnabled": false,
+      "ruleApproved": false
+    },
+    {
+      "id": "women-marathon-over40",
+      "printedRule": "above 40 yrs",
+      "proposedMinAgeExclusive": 40,
+      "registrationEnabled": false,
+      "ruleApproved": false
+    },
+    {
+      "id": "men-marathon-open",
+      "printedRule": "Open",
+      "minimumAge": null,
+      "registrationEnabled": false,
+      "ruleApproved": false
+    },
+    {
+      "id": "women-tug-of-war",
+      "printedRule": "Women",
+      "teamSize": null,
+      "registrationEnabled": false,
+      "ruleApproved": false
+    }
+  ],
+  "programme": [
+    {
+      "timeIST": "10:00",
+      "id": "arrival",
+      "label": "Arrival of Guests",
+      "phase": "ceremony"
+    },
+    {
+      "timeIST": "10:15",
+      "id": "welcome",
+      "label": "Welcome & Keynote Address",
+      "phase": "ceremony"
+    },
+    {
+      "timeIST": "10:20",
+      "id": "song",
+      "label": "Opening Song",
+      "phase": "ceremony"
+    },
+    {
+      "timeIST": "10:30",
+      "id": "tribute",
+      "label": "Floral Tribute",
+      "phase": "ceremony"
+    },
+    {
+      "timeIST": "11:00",
+      "id": "women-marathon-18-u40",
+      "label": "Mini Marathon for Women (18 yrs – below 40 yrs)",
+      "phase": "sports"
+    },
+    {
+      "timeIST": "11:00",
+      "id": "women-marathon-over40",
+      "label": "Mini Marathon for Women (above 40 yrs)",
+      "phase": "sports"
+    },
+    {
+      "timeIST": "12:15",
+      "id": "men-marathon-open",
+      "label": "Male Mini-Marathon (Open)",
+      "phase": "sports"
+    },
+    {
+      "timeIST": "12:45",
+      "id": "women-tug-of-war",
+      "label": "Tug of War for Women",
+      "phase": "sports"
+    },
+    {
+      "timeIST": "13:15",
+      "id": "guest-speech",
+      "label": "Speech by Special Guests",
+      "phase": "closing"
+    },
+    {
+      "timeIST": "14:00",
+      "id": "prizes",
+      "label": "Prize Distribution",
+      "phase": "closing"
+    },
+    {
+      "timeIST": "15:00",
+      "id": "thanks",
+      "label": "Vote of Thanks",
+      "phase": "closing"
+    }
+  ],
+  "publicationGates": {
+    "archiveRightsApproved": false,
+    "captionVerificationApproved": false,
+    "age40Resolved": false,
+    "ageReferenceDateApproved": false,
+    "hostEligibilityApproved": false,
+    "contactApproved": false,
+    "venuePinApproved": false,
+    "privacyApproved": false
+  }
+}

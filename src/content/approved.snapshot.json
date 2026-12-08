@@ -1,0 +1,22 @@
+{
+  "heroDescription": "Honouring the women of Manipur whose collective courage continues to inspire generations.",
+  "historyIntro": "Nupi Lan, meaning Women's War in Meiteilon, commemorates two women-led movements in Manipur during British colonial rule.",
+  "history1904Body": "In 1904, women opposed the reimposition of forced labour under the colonial administration.",
+  "history1939Body": "On 12 December 1939, women mobilised against rice exports and worsening food scarcity. The movements remain an enduring example of women’s leadership and collective action.",
+  "memorialIntro": "Remembering the Imas whose courage shaped our history, and all those whose names remain unrecorded.",
+  "participationIntro": "Join the gathering or register for a sporting event.",
+  "venueDescription": "Join us in Delhi for a day of remembrance and community. Please check the approved event details before travelling.",
+  "closingMessage": "Remember. Honour. Continue.",
+  "historicalSources": [
+    {
+      "label": "Nupi Lan 1939: Historical Account",
+      "publisher": "E-Pao",
+      "url": "https://www.e-pao.net/epSubPageExtractor.asp?src=manipur.History_of_Manipur.Nupi_Lan.Nupi-lan_1939_2"
+    },
+    {
+      "label": "Nupi Lan: Guest Column Archive",
+      "publisher": "Imphal Times",
+      "url": "https://www.imphaltimes.com/guest-column/nupi-lan/"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+# Verification & Test Evidence — Nupi Lan 2026 (Phase 0 & Phase 1)
+
+**Date:** 7 December 2026  
+**Scope:** Phase 0 (asset/document audit, plan, release gates) and Phase 1 (responsive static editorial frontend). No backend registration writes, Google Workspace credentials, billing, or deployment executed.
+
+## 1. Automated Checks Run
+- **Manifest & Content Verification (`npx --yes tsx scripts/verify-content.ts`)**: **PASS**
+  - Verified 35/35 supplied asset SHA-256 hashes against `manifest_297d8479.json`.
+  - Verified exact 11/11 programme entries (IDs, IST times, labels, phases) against `event.seed_cea99c65.json`, including both women's races at `11:00`.
+  - Verified exact 23/23 archival portraits against `portraits_810d75be.json` (including both committee-requested corrections; slot 20 O. Mukhi Devi absent).
+  - Verified 0 `rounded-sm|md|lg|xl|2xl|full` classes in `src/`, 0 unapproved flyer phone numbers leaked, and 0 forbidden runtime dependencies (`@google/genai`, Firebase, Supabase) imported.
+- **Unit Tests (`npx --yes tsx --test tests/unit/event-data.test.ts tests/unit/time.test.ts`)**: **PASS (6/6)**
+  - `EVENT_CONFIG` 11-item schedule parity & dual `11:00` women's slot test.
+  - `PORTRAIT_RECORDS` 23-item parity, committee caption corrections, and O. Mukhi Devi omission test.
+  - Unresolved publication gates & closed registration defaults test.
+  - Disk resolution test for hero mural, 3 official logos, and 4 documentary historical plates.
+  - `Asia/Kolkata` (IST) lifecycle boundary tests (`upcoming`, `event-day`, `past`).
+  - On-day schedule-only indicator test across pre-start, dual `11:00` slot, and `15:00` closing slot.
+- **Typecheck / Lint / Production Build (`npm run verify`)**: **PASS** (recorded from final post-edit run).
+
+## 2. Headless Chromium Visual & Functional Audit (`playwright-cli`)
+- **Fonts loaded:** Self-hosted WOFF2 `Cormorant Garamond` (600, 600 italic, 700) and `Manrope` (400, 500, 600) — strictly 2 font families.
+- **Desktop `1440×900`:**
+  - Horizontal overflow: `false` (`scrollWidth: 1440`, `innerWidth: 1440`).
+  - Computed non-zero `border-radius` elements across `header, nav, section, footer, button, a, input, select, figure, img`: `0`.
+  - Programme entries rendered: `11`.
+  - Archival portraits: `8` initial preview -> `23` after clicking `View all 23 archival records`.
+  - Total rendered images (`1` hero mural + `4` documentary plates + `23` portraits + `3` footer emblems = `31`): `0` broken (`naturalWidth > 0` for all 31).
+  - Lightbox dialog: opens on portrait click, displays committee correction note (`Bamon Indumukhi Devi` -> `Eigyabok Indumukhi Devi`), computed `borderRadius: "0px"`, closes cleanly on `Escape`.
+  - Participation section: tab switches cleanly to `Register for a competition`, category rule selector works, submit button strictly `disabled`, release gates accordion expands cleanly.
+  - Console errors: `0`; warnings: `0`.
+- **200% Zoom (`720×450` CSS viewport at 1440px screen):**
+  - Horizontal overflow: `false` (`scrollWidth: 720`, `innerWidth: 720`).
+- **Mobile `390×844`:**
+  - Horizontal overflow: `false` (`scrollWidth: 390`, `innerWidth: 390`).
+  - Combined sticky chrome (`header` 60px + `MobileActionBar` 54px border-box = `114px`): `13.5%` of `844px` viewport (under 15% cap).
+  - Mobile menu drawer opens cleanly and closes on `Escape`.
+- **Narrow Mobile `320×568`:**
+  - Horizontal overflow: `false` (`scrollWidth: 320`, `innerWidth: 320`).
+  - Hero copy, CTAs, and `Venue & directions (Delhi)` wrap cleanly with no text over faces.
+
+## 3. Defects Caught & Fixed Between Round 1 and Round 2
+1. Footer emblems (`NUPI`, `DMCC`, `MSAD`) had `loading="lazy"` and rendered blank in a fast full-page capture -> switched the 3 small emblems to `loading="eager"` and confirmed crisp rendering in Round 2.
+2. Persistent expand-icon corner badges overlapped top-right corners of archival portraits -> restricted badge visibility to hover/focus-visible only.
+3. Mobile header height `56px` left minimal clearance around the focused `44px` menu button at `320px` -> adjusted mobile header to `60px` and shortened hero venue link label to `Venue & directions (Delhi)`.
+4. Tightened desktop hero vertical padding so the 4-column `EventStrip` sits cleanly above the `900px` fold.
+
+## 4. Open Blockers / Not Verified Yet (Deferred to Phases 2–5)
+- Google Docs manual snapshot sync and static HTML prerendering (Phase 2).
+- Private Google Sheets service-account registration handler, Zod validation, and abuse/idempotency tests (Phase 3).
+- Approved Google Maps pin, verified contacts, downloadable programme/ICS, and axe-core / Lighthouse mobile throttling audit (Phases 4–5).
+- Committee sign-off on all 8 open publication gates (`event.seed.json` `publicationGates`).
+
+## 5. Motion Chronicle, Antislop Audit & pnpm Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`)**: **PASS**
+  - **Content verification (`scripts/verify-content.ts`)**: **PASS** — 35 manifest SHA-256 hashes, 11 exact programme rows, 23 archival portraits, 4 historical plates, 0 `rounded-*` violations, 0 unapproved contacts.
+  - **Unit tests (`tests/unit/*.test.ts`)**: **PASS (9/9)** — existing 6 data/time tests plus 3 tests in `tests/unit/motion-chronicle.test.ts` covering non-DOM `isReducedMotionPreferred()`, GSAP dynamic-import isolation + throwaway prototype removal, and `pnpm`-only `package.json` scripts.
+  - **Production build (`vite build`)**: **PASS** (`986ms`, 520 modules) — `dist/assets/index-TWf5w9Xs.js` (`454.04 kB` / `139.20 kB` gzip) with lazy chunks `gsap-C2W12wA9.js` (`70.35 kB`), `ScrollTrigger-Dg2oAicK.js` (`42.83 kB`), and `gsapChronicle-DPMY34BE.js` (`2.09 kB`).
+- **Antislop & Contrast Audit**:
+  - Verified palette ratios via `contrast-check.py` (`--ink` on `--paper`: `13.88:1`, `--wine` on `--paper`: `9.94:1`, `--muted` on `--paper`: `6.35:1`, `--white` on `--wine`: `10.83:1`, `--control-border` on `--paper`: `3.99:1` non-text boundary).
+  - Removed all 11 em-dash (`—`) occurrences from `src/` and tightened code comments; added `DESIGN.md` (`ENERGY 2 / RHYTHM 3 / MOTION 2`) and `<!-- antislop:start -->` pointer in `AGENTS.md`.
+- **Live Preview Click-Through (`http://127.0.0.1:4173/`, browser QA subagent)**: **PASS**
+  - **Desktop (`1440×900`)**: 0 console errors, 0 failed HTTP requests, 31/31 rendered images after expanding archive, 0 overflowing sections (`bodyWidth: 1425px`), 0 rounded-corner utility classes or non-zero inline radii across 92 audited elements, 5/5 header nav links scrolling cleanly, documentary plate dialog open/Escape close, 8 → 23 Ima portrait expansion with 0 hidden figures, portrait lightbox Next/Prev/Escape, Participation tab switch + 4-option `<select>` rule update + disabled submit button, 2/2 tested release-gate accordions expanding/collapsing, and `[data-motion-progress]` updating smoothly on scroll.
+  - **Mobile (`390×844` and `320×568`)**: 0 overflowing visible elements (`375px` and `305px` body widths), `#mobile-nav-drawer` opening with all 6 links and closing via `Escape` and close button, and `MobileActionBar` (`53px` tall) clearing the footer cleanly.
+
+## 6. End-to-End UX, shadcn radix-lyra, Asset & Accessibility Transformation (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`)**: **PASS**
+  - **Content verification (`scripts/verify-content.ts`)**: **PASS** — 35 manifest SHA-256 hashes, 11 exact programme rows, 23 archival portraits, 4 historical plates, 0 `rounded-*` violations, 0 unapproved contacts.
+  - **Unit tests (`tests/unit/*.test.ts`)**: **PASS (9/9)**.
+  - **Bundle & Asset Gains**:
+    - Generated `public/assets/optimized/hero_mural.webp` (`517,618` bytes vs `3,577,410` bytes PNG, **-85.5%**) while keeping `public/assets/aistudio/` SHA-256 assets untouched.
+    - Scoped Tailwind v4 (`source("../src")`, `@source not "../.agents"`) and Latin-only `@fontsource` imports: production CSS cut from `82.46 kB` (`25.25 kB` gzip) down to `37.07 kB` (`7.75 kB` gzip), eliminating 50+ unused non-Latin font files.
+- **Impeccable Detector (`impeccable.cmd detect`)**:
+  - `detect --json src`: **0 findings** (`[]`).
+  - `detect --json dist/index.html`: `gradient-text` CSS leak **eliminated**; only intentional `cream-palette` warning on `--paper` (`rgb(246, 243, 237)`).
+- **Live Transformed Browser Verification (`http://127.0.0.1:4173/`, Desktop `1440×900` + Mobile `390×844` / `320×568`)**: **PASS**
+  - **Desktop**: 0 console errors, 0 failed network requests (17/17 HTTP 200, `hero_mural.webp` loaded), 0 horizontal overflow, 0 non-square radii; History timeline rail + `yearLabel` badges + touch `"Inspect"` labels + plate dialog `Next`/`ArrowRight`/`ArrowLeft`/`Escape`; Imas `11 + 1 = 12` balanced collapsed grid expanding to `24` (`23` portraits + `"Known and unknown"`) + lightbox arrow keys; `Programme` Phase 02 sports CTA auto-activating `Register for a competition` tab; clickable category cards synced with Radix `Tabs` keyboard navigation; collapsed `"Committee pre-launch status"` disclosing all 8 gates.
+  - **Mobile (`390×844` & `320×568`)**: Hero mural visible immediately under `<h1>` above the fold, 0 horizontal overflow, 0 clipped button labels across 21 visible controls, and `MobileActionBar` hiding (`aria-hidden="true"`) inside `#participate`/`#visit` and reappearing at `#history`.
+
+## 7. Registration Seam TDD, Print Programme & Final Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`)**: **PASS**
+  - **Unit & Integration Tests (`tests/unit/*.test.ts`, `tests/integration/*.test.ts`)**: **PASS (17/17)** — added 4 schema/eligibility/formula-sanitization unit tests (`tests/unit/registration-schema.test.ts`) and 4 server registration handler integration tests (`tests/integration/registration-handler.test.ts`) covering `REG-01` through `REG-04` (closed-gate `403`, 21-column row creation `201`, idempotent retry `200`, mismatch conflict `409`, oversized `413`, honeypot `403`, bad origin `403`, invalid phone `422`, and ambiguous store outcome `202` with zero PII leakage).
+  - **Content Verification (`scripts/verify-content.ts`)**: **PASS** (35/35 SHA-256 hashes, 11 programme rows, 23 portraits, 4 historical plates, 0 `rounded-*` violations, 0 unapproved contacts, 0 forbidden runtime dependencies).
+  - **Impeccable Detector (`impeccable.cmd detect`)**: `src/` returned `[]` (0 findings); `dist/index.html` returned only the intentional `cream-palette` warning on `--paper`.
+
+## 8. Google Docs Sync, Prerender SEO, Responsive Hero, Preview API & E2E Audit (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS**
+  - **Content Verification (`scripts/verify-content.ts`)**: **PASS** — `35` manifest SHA-256 hashes, `11` exact programme rows, `23` archival portraits, `4` historical plates, `0` `rounded-*` violations, `0` unapproved contacts.
+  - **Unit & Integration Tests (`pnpm test`, `tests/unit/*.test.ts tests/integration/*.test.ts`)**: **PASS (`23/23`, `0` fail, `1418.60ms`)** — added `tests/unit/docs-sync.test.ts` (3 tests for valid template parsing, unknown section snapshot preservation, and HTML/oversized/unallowlisted URL rejection) and `tests/unit/links.test.ts` (3 tests for withheld unapproved Maps/WhatsApp URLs, IST `.ics` generation omitting `DTEND`, and safe share links).
+  - **Production Build & Static Prerender (`vite build && tsx scripts/prerender.ts`)**: **PASS** — `647` modules (`1.29s`); initial entry JS `dist/assets/index-Dgr015Jm.js` `509.99 kB` (`153.73 kB` gzip, under `180 KB` budget), lazy chunks `registration-BxKhZ2gi.js` (`25.75 kB` gzip), `gsap-C2W12wA9.js` (`27.57 kB` gzip), `ScrollTrigger-Dg2oAicK.js` (`17.57 kB` gzip), `gsapChronicle-ystd7r0U.js` (`0.75 kB` gzip); CSS `37.75 kB` (`7.88 kB` gzip, under `45 KB` budget); prerendered `81,179` chars static HTML into `dist/index.html`.
+  - **E2E Contracts (`pnpm test:e2e`, `tests/e2e/site-contracts.test.ts`)**: **PASS (`4/4`, `0` fail, `1515.58ms`)** — verified prerendered `<h1>`, `1904`/`1939` chronology, all `11` programme entries, `23` portraits, `Event` JSON-LD (`startDate: "2026-12-12T10:00:00+05:30"`, omitted `endDate`), zero leaked flyer phone numbers or server secrets across `dist/`, mobile WebP sizes (`hero_mural_640.webp` `79,504 B`, `hero_mural_960.webp` `203,640 B`), fail-closed `503` + security headers on missing Sheets env, and full HTTP round-trip `201 -> 200 -> 409 -> 422` in demo preview server.
+- **Impeccable Detector (`impeccable.cmd detect --json src`)**: `[]` (`0` findings).
+- **Live Browser Preview (`http://127.0.0.1:4173/`, `Final Production Preview Auditor` on `1440×900` & `390×844`)**: **PASS** — `17/17` HTTP `200 OK`, `hero_mural_640.webp` loaded cleanly on mobile (`333×249.75`) and `hero_mural_960.webp` on desktop (`725.25×543.94`), `Event` JSON-LD present, `.ics` download (`delhi-nupi-lan-2026.ics`) triggered cleanly, `https://wa.me/?text=` share link verified, disabled registration/maps gates preserved, CSS restricted to `0px` radii, and zero horizontal overflow at both widths.
+
+## 9. Venue Pin Unlock & Google Maps Integration Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS**
+  - **Unit & Integration Tests (`pnpm test`)**: **PASS (`26/26`, `0` fail, `1186.52ms`)** — added `tests/unit/maps.test.ts` (`3` tests for universal `api=1` URLs, `Maps Embed API` `place`/`directions` attribution `gmp_git_agentskills_v1`, `+` Plus Code encoding, and coordinate formatting) and updated `event-data.test.ts` / `links.test.ts` for confirmed venue pin + `7/8` remaining pending gates.
+  - **Production Build & Prerender (`pnpm build`)**: **PASS** (`927ms`, `649` modules, prerendered `86,985` chars into `dist/index.html`, initial JS `155.09 kB` gzip, CSS `7.95 kB` gzip).
+  - **E2E Contracts (`pnpm test:e2e`)**: **PASS (`4/4`, `0` fail, `1298.51ms`)** — confirmed `M5VX+MXX`, `https://maps.app.goo.gl/jMRM7NmNkiN83x5H9`, `Open Google Maps directions`, and JSON-LD `GeoCoordinates` in prerendered `dist/index.html`.
+- **Impeccable Detector (`impeccable.cmd detect --json src`)**: `[]` (`0` findings).
+- **Live Browser Verification (`http://127.0.0.1:4173/`, `Venue Map QA Verifier` on `1440×900` & `390×844`)**: **PASS** — `EventStrip` and `#visit` confirmed address/GPS coordinates rendered cleanly, typing `"GTB Nagar Metro Station, Delhi"` + selecting `driving` dynamically updated `Open Google Maps directions` (`api=1`), `View venue pin` linked to `https://maps.app.goo.gl/jMRM7NmNkiN83x5H9`, `#participate` showed `7 of 8 approvals pending` with `Exact Delhi venue entrance & map pin Confirmed` while keeping forms locked, `0` console errors, and `0` horizontal overflow at desktop and mobile viewports.
+
+## 10. Ponytail Audit Remediation Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS**
+  - **Unit & Integration Tests (`pnpm test`)**: **PASS (`29/29`, `0` fail, `1467.92ms`)** — added `tests/integration/google-sheets-store.test.ts` (mocking `globalThis.fetch` with ephemeral RSA keypair to verify Sheets `200`/`409` conflict matching on `Registrations!A2:M`, `429`->`202` / `403`->`503` append outcomes, `sanitizeFormulaPrefix` in `buildCanonicalRow`, `api/register.ts` early `503` headers, and `fetchApprovedGoogleDoc` `403` handling) plus expanded `tests/integration/registration-handler.test.ts` for missing `Origin`, `guestCountMax`, Turnstile enforcement, `createBurstRateLimiter` `429`, and lookup failure `503`.
+  - **Build & E2E Contracts (`pnpm build`, `pnpm test:e2e`)**: **PASS** (`880ms` Vite build with 0 `__dirname` warnings, `86,985` chars prerendered; `4/4` E2E tests passed, `0` failed, `1041.83ms`).
+- **Impeccable Detector (`impeccable.cmd detect --json src`)**: `[]` (`0` findings).
+
+## 11. Post-Audit Hardening & Mobile Hero Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS**
+  - **Unit & Integration Tests (`pnpm test`)**: **PASS (`32/32`, `0` fail, `1525.45ms`)** — added `tests/unit/registration-client.test.ts` (`3` tests for `createSubmissionId`, `submitRegistration` `201/200/202/409/422/429/503`/network throw, and `copyTextSafely` safe fallback) and updated `tests/integration/google-sheets-store.test.ts` to assert two-step `Registrations!B2:B` -> single-row `Registrations!A<row>:M<row>` reads.
+  - **E2E Contracts (`pnpm test:e2e`)**: **PASS (`4/4`, `0` fail, `1615.43ms`)** — includes JSON `413 PAYLOAD_TOO_LARGE` (`Cache-Control: no-store`) test against `server/preview.ts` on `>16 KiB` bodies.
+- **Impeccable Detector**: `detect --json src` returned `[]` (`0` findings); `kicker-above-heading` warnings eliminated cleanly from `dist/index.html`.
+- **Live Browser Verification (`http://127.0.0.1:4173/`, `Post-Audit Chromium QA Auditor` on `1440×900` & `390×844`)**: **PASS** — verified Desktop Hero side-by-side layout, inline `Phase 01/02/03` Programme headings, flattened `#visit` Plus Code/GPS panel + aligned `Copy / share link` button, Mobile `390×844` Hero `<h1>` + description + CTAs + full mural + caption all fitting above the fold above `MobileActionBar`, working clipboard feedback on `#visit`, `0` horizontal overflow, and `0` console/page errors.
+
+## 12. Google Form Fallback, Responsive/Print/Demo QA & Final Baseline Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS** (executed after final schema/validation edit)
+  - **Content Verification (`scripts/verify-content.ts`)**: **PASS** — `35` manifest SHA-256 hashes, `11` exact programme rows, `23` archival portraits, `4` historical plates, `0` `rounded-*` violations, `0` unapproved contacts.
+  - **Unit & Integration Tests (`pnpm test`)**: **PASS (`33/33`, `0` fail, `1685.74ms`)** — added `getApprovedFallbackFormUrl` allowlist tests in `tests/unit/links.test.ts` and custom consent validation error assertion (`"Please confirm consent before submitting."`) in `tests/unit/registration-schema.test.ts`.
+  - **Production Build & Prerender (`pnpm build`)**: **PASS** (`650` modules in `1.12s`, `86,603` chars prerendered into `dist/index.html`, initial entry JS `516.85 kB` / `155.82 kB` gzip, CSS `37.92 kB` / `7.93 kB` gzip).
+  - **E2E Contracts (`pnpm test:e2e`)**: **PASS (`4/4`, `0` fail, `1110.78ms`)**.
+- **WCAG Contrast Verification (`antislop-human/contrast-check.py`)**: **PASS** — `#252522`/`#F6F3ED` (`13.88:1`), `#6B2330`/`#F6F3ED` (`9.94:1`), `#61574F`/`#F6F3ED` (`6.35:1`), and `#FFFDF8`/`#6B2330` (`10.83:1`) all pass AA normal (`4.5:1`) and large (`3.0:1`).
+- **Live Browser QA (`Responsive Print and Demo QA Auditor`)**:
+  - **Production Preview (`http://127.0.0.1:4173/`)**: `0` console/page errors and `0` horizontal overflow across `320×568` (`305px`), `768×1024` (`753px`), `1920×1080` (`1905px`), and `720×450` (`705px`, `200%` zoom equivalent; bottom `Venue & directions (Delhi)` link sits behind fixed `MobileActionBar` at `450px` viewport height until scrolled). Semantic landmarks (`header`/`main`/`footer`) and heading hierarchy (`1` `h1`, `5` `h2`, `10` `h3`, zero skipped levels) confirmed; `#programme` `@media print` hide/high-contrast CSS rules verified in bundled CSS (sandbox lacks `emulateMedia` API).
+  - **Demo Registration Flow (`http://127.0.0.1:3002/?demo=registration#participate`)**: Verified `"Demo preview"` mode, focus jump on validation error, valid Attendance HTTP `201` submission (`"Your registration has been received."`), Competition tab state isolation, and server-side HTTP `422` response on age `40`. Surfaced raw Zod error on unchecked consent (`"Invalid input: expected true"`), subsequently fixed in `src/lib/validation/registration.ts` and covered in unit tests.
+
+## 13. Hero Typing Animation Verification (2026-12-08)
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS**
+  - **Content Verification (`scripts/verify-content.ts`)**: **PASS** — `35` manifest SHA-256 hashes, `11` programme rows, `23` portraits, `4` historical plates, `0` `rounded-*` violations, `0` unapproved contacts.
+  - **Unit & Integration Tests (`pnpm test`)**: **PASS (`36/36`, `0` fail, `2879.57ms`)** — added `tests/unit/typing-animation.test.ts` (`3` SSR/accessibility tests confirming `initialFull` immediate render, `initialFull={false}` empty start, and `Hero` `<h1>` `"Their courage"` + `"lives in us."` + `sr-only` output).
+  - **Production Build & Prerender (`pnpm build`)**: **PASS** (`651` modules in `1.03s`, `86,862` chars prerendered into `dist/index.html`, initial JS `519.72 kB` / `156.98 kB` gzip, CSS `38.34 kB` / `8.05 kB` gzip).
+  - **E2E Contracts (`pnpm test:e2e`)**: **PASS (`4/4`, `0` fail, `1245.39ms`)**.
+- **Live Browser Verification (`http://127.0.0.1:4173/`, `Hero Typing Animation Browser Auditor` on `1440×900` & `320×568`)**: **PASS** — verified multi-word cycle (`"lives in us."` -> `"unites Delhi."` -> `"endures today."`), `0px` vertical layout shift across 17 timed samples (`1440×900`: `h1` height `159.64px`, `Register` CTA `y=442.02px`; `320×568`: `h1` height `82.34px`, `Register` CTA `y=324.52px`), `0` horizontal overflow, and `0` console/page errors.
+
+## 14. Firebase Spark Static Hosting & Security Header Verification (2026-12-08)
+- **CLI & Project Binding (`firebase login:list`, `firebase use`, `firebase hosting:sites:list --project nupi-lan`)**: **PASS** — confirmed `ramodino665@gmail.com` logged in, active default project `.firebaserc` -> `nupi-lan`, and Hosting default site `https://nupi-lan.web.app` (`appId: 1:404950202240:web:168f066b0a7c0a687e3365`).
+- **`pnpm verify` (`lint`, `typecheck`, `content:verify`, `test`, `build`, `test:e2e`)**: **PASS** (`36/36` unit/integration, `4/4` E2E, `35` SHA-256 asset hashes, `0` `rounded-*` violations, `0` unapproved contacts, `0` Firebase SDK imports).
+- **Local Firebase Hosting Emulator (`firebase emulators:start --only hosting --project nupi-lan`)**: **PASS** — live HTTP verification at `http://127.0.0.1:5000/` and `/robots.txt` caught that `superstatic` omitted headers under `"source": "**"`; updating `firebase.json` header matcher to `"regex": ".*"` verified HTTP `200`, prerendered hero markup, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and the exact `Content-Security-Policy`. No live deployment executed (`registration.open` stays `false`).

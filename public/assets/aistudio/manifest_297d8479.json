@@ -1,0 +1,282 @@
+[
+  {
+    "path": "assets/hero/women_of_resolve_manipuri_harvest_mural.png",
+    "width": 1448,
+    "height": 1086,
+    "bytes": 3577410,
+    "sha256": "e60c76399c4230199c47ea777d430e01720384832dc13c3d843c9484aa77f31e",
+    "usage": "commemorative illustration; not historical evidence"
+  },
+  {
+    "path": "assets/reference/ui_mockup.png",
+    "width": 1199,
+    "height": 1312,
+    "bytes": 2395753,
+    "sha256": "01c9a7177accb7eea972b2534d61568bff0f60d93b3e823269d9bfdf454e17f2",
+    "usage": "visual inspiration only; directive governs actual content"
+  },
+  {
+    "path": "assets/reference/programme.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 78034,
+    "sha256": "f08c209c335d23494b2cdf8bcc44ffb13a49a80a21c401f8c49885e7519a378d",
+    "usage": "supplied printed programme; verify contact approval"
+  },
+  {
+    "path": "assets/reference/event_poster.webp",
+    "width": 1080,
+    "height": 1350,
+    "bytes": 95378,
+    "sha256": "4cba5bba0534c0ebcf3f71ead5b227d376f64266e49ac0eb56e32416f0bebde2",
+    "usage": "supplied event reference; do not override updated programme or assume prizes"
+  },
+  {
+    "path": "assets/reference/memorial_banner.png",
+    "width": 2600,
+    "height": 1300,
+    "bytes": 1378729,
+    "sha256": "776d6b287fcdc216a1db94bcab2de2fdcf35fcaef3a465e175d896a9d011886a",
+    "usage": "prior design reference; not individual portrait source"
+  },
+  {
+    "path": "assets/branding/nupi.webp",
+    "width": 1080,
+    "height": 1081,
+    "bytes": 31684,
+    "sha256": "023c45f2d595f876f032a04d71751aa3c51f319a59524bb41abc0c98da55f775",
+    "usage": "original organizer logo"
+  },
+  {
+    "path": "assets/branding/dmcc.webp",
+    "width": 1000,
+    "height": 1000,
+    "bytes": 25362,
+    "sha256": "473df180e8fe87b1724d6dd0e7aefc02ae93a0b87286b9df34e05e19aaa04760",
+    "usage": "original partner logo"
+  },
+  {
+    "path": "assets/branding/msad.webp",
+    "width": 1080,
+    "height": 1356,
+    "bytes": 38882,
+    "sha256": "0e14238cd679b77adb542826cb1ab970e05282b1af540fd6a30178be5967bc28",
+    "usage": "original partner logo"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_1.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 18508,
+    "sha256": "15fb6f19ebafa38d89430e95cfe28c178fe90c4d7c2f4a9aed1a72c80a990735",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_2.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 29206,
+    "sha256": "a6221bf1f594afb17a6a9bb3e89504f425b34db5f0bdba78e070f31c09c55496",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_3.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 47338,
+    "sha256": "019d458d1abaf72d5ce53a804dbbd77578f58684a390c13e4aca920e4f7328b0",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_4.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 31464,
+    "sha256": "cb9a50d65c85d901440fe0ba1df5405d6d0540a26106ba4081e5e6a306468df0",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_5.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 20414,
+    "sha256": "582c794d2435af20adb8c28a41d71b51460e10b3673dd3884110c57cde9ef170",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_6.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 23268,
+    "sha256": "9b98c9adbb1a26de962f088f05f8317c8bc3e907f8bdcffe7db7ceefc6e5df33",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_7.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 40100,
+    "sha256": "70a4b0969839005a810518e17077b2d8d385b903e95e3e6e2b91d74c0cd86f0a",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_8.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 17024,
+    "sha256": "3ac50d5c6f3680955a402907d70c3a979965193863d74ea2195c77d62e11b258",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_9.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 45162,
+    "sha256": "403c17ee9d7848d01297b227d1dd7001a10480d9dccc67628eb51e9c58f1059e",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_10.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 26694,
+    "sha256": "161f2d684e73e2eb26cbbc0afbeb0d4567dd73ffd269e345bf115c9144131ced",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_11.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 25836,
+    "sha256": "400a0c6f43ffe8d1e771722516bd42a71618baae0e31cd7561f4465236aa1157",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_12.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 26880,
+    "sha256": "d7c96e4a5d9b379b2d10535a94ed2fac7b85add1c54562f491775da95ee6226c",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_13.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 33158,
+    "sha256": "d9743db11adb15cb36e1d3506061470cf23342ed6bcda7d348e8d408226b9469",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_14.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 34108,
+    "sha256": "505e20dd4f23d99d2d0f52d7f6547bec54f41cad74159e6c822d63f4c1f96135",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_15.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 26656,
+    "sha256": "413bc0d921553ce0d974494ad17f0a0716ad7a206116aa69a113a045a2aa0902",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_16.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 42098,
+    "sha256": "2dcb7f7e3bb4448369b395ca844605327514c95d3f1d8c00f12eb38d027c0cd8",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_17.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 36590,
+    "sha256": "3ac9eb2bc7fedaf8fe85d185a0f67044e7dc72be3be7b51be1252f507b2bfd32",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_18.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 36994,
+    "sha256": "bd33065849bd003d3949d01abae80a3553c288ea3672bec85e33c2abd0f1f07b",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_19.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 40092,
+    "sha256": "a2e5395886632c19ed2ad5a74031b3baaf0e38fb0fa4e98632be05a39b1f70f1",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_21.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 25268,
+    "sha256": "f20aa3c9bab8cbd6e687bd568852c54463b1913486b060184f2b52d346739e5e",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_22.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 35358,
+    "sha256": "f2efe7de9f0e4f1fae8664abcffd70b7d67aa23ce5e5d35b2066295e1da58168",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_23.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 45008,
+    "sha256": "0d6844f3f61a8906836c5870127224d12d45b1e4cd73ba6d1384cc232ffbc8a0",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/archive/Nupilan_20161211_24.webp",
+    "width": 424,
+    "height": 637,
+    "bytes": 37090,
+    "sha256": "7c193c99aaddfd0d01356a233ca207c01e4fc8dde2c36777b3a6b4818f8f6b4d",
+    "usage": "original supplied archival portrait and caption; permission pending"
+  },
+  {
+    "path": "assets/history/Nupilan_20161211_26.webp",
+    "width": 850,
+    "height": 566,
+    "bytes": 66648,
+    "sha256": "477318aad0d28e10a4b743bba690116a152525a2c02c534fa7a83d51f6868f15",
+    "usage": "Women agitators at Telegraph Office, 12 December 1939 (supplied caption); archival reproduction permission pending"
+  },
+  {
+    "path": "assets/history/Nupilan_20161211_28.webp",
+    "width": 850,
+    "height": 566,
+    "bytes": 33448,
+    "sha256": "e0d46df06b465a981bc2087f9f816c19de3b5f270bf3b5ea3d9ccb64062e025b",
+    "usage": "Women agitators with the president of Manipur State Durbar, 12 December 1939 (supplied caption); archival reproduction permission pending"
+  },
+  {
+    "path": "assets/history/Nupilan_20161211_29.webp",
+    "width": 850,
+    "height": 566,
+    "bytes": 47416,
+    "sha256": "069e132941098750ad72b9195046612b922a8711ba7b148800b3410428bf270c",
+    "usage": "Women crowd at Cheirap Court (supplied caption); archival reproduction permission pending"
+  },
+  {
+    "path": "assets/history/Nupilan_20161211_30.webp",
+    "width": 850,
+    "height": 566,
+    "bytes": 60966,
+    "sha256": "c1488dacc03b3ddb30c8399c8bbde7c03b0f7af6a0be39ab83753f80124a6e01",
+    "usage": "Crowd at Imphal Police Station (supplied caption); archival reproduction permission pending"
+  }
+]
