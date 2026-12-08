@@ -1,6 +1,6 @@
 # Design Direction: Nupi Lan 2026
 
-**Identity:** Public event and digital heritage site for the **4th Delhi Nupi Lan Observation** (Saturday, 12 December 2026), organised by Ningols United Progressive Initiative (NUPI Delhi) and powered by DMCC & MSAD.
+**Identity:** Public event and digital heritage site for the **4th Delhi Nupi Lan Observation** (Saturday, 12 December 2026), organised by Ningols United Progressive Initiative (NUPI Delhi) and powered by DMCC, MSAD & Meitei Heritage.
 **Personality:** Museum-quality, quiet, dignified, and archival. Never SaaS-like, commercial, or ornamental.
 **Visual Language:** Nordic Lagom and Swiss editorial grid with strict `0px` straight-line geometry (`--radius: 0px`) across every authored UI surface.
 

@@ -1164,7 +1164,7 @@ export function Participation({
             </AccordionTrigger>
             <AccordionContent>
               <p className="mb-4 text-sm text-[var(--ink)]">
-                Public registration and organiser contacts remain disabled until the NUPI Delhi / DMCC / MSAD committee signs off on each remaining gate below:
+                Public registration and organiser contacts remain disabled until the NUPI Delhi, DMCC, MSAD &amp; Meitei Heritage committee signs off on each remaining gate below:
               </p>
               <dl className="divide-y divide-[var(--stone)] border-y border-[var(--stone)]">
                 {RELEASE_GATE_ITEMS.map((gate) => (
