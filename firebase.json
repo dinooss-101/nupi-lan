@@ -5,7 +5,12 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "assets/aistudio/*.md",
+      "assets/aistudio/*.json",
+      "assets/aistudio/*.csv",
+      "assets/aistudio/*.example",
+      "assets/aistudio/*.png"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
