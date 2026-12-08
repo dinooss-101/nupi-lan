@@ -541,7 +541,7 @@ export function Participation({
       >
         {isDemoMode && (
           <Alert>
-            <AlertTitle>Demo preview active — synthetic validation only</AlertTitle>
+            <AlertTitle>Demo preview active · synthetic validation only</AlertTitle>
             <AlertDescription>
               Local test seam only. Do not enter real personal phone numbers or names.
             </AlertDescription>

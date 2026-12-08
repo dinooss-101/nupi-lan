@@ -39,12 +39,12 @@ describe('TypingAnimation SSR & accessibility contracts', () => {
     assert.ok(html.includes('|'));
   });
 
-  it('renders Hero h1 with accessible sr-only text and initial headline phrase', () => {
+  it('renders Hero h1 statically with full visible headline copy', () => {
     const html = renderToString(
       createElement(MotionStage, null, createElement(Hero)),
     );
     assert.ok(html.includes('Their courage'));
     assert.ok(html.includes('lives in us.'));
-    assert.ok(html.includes('sr-only'));
+    assert.equal(html.includes('|'), false);
   });
 });

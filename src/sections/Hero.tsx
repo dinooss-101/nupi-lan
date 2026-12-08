@@ -2,14 +2,7 @@ import { EVENT_CONFIG } from '../config/event';
 import { APPROVED_EDITORIAL_COPY, BRAND_ASSETS } from '../content/approved';
 import { getEventLifecycle } from '../lib/time';
 import { Button } from '../components/ui/button';
-import { TypingAnimation } from '../components/ui/typing-animation';
 import { ArrowRightIcon, LocationMarkerAngularIcon } from '../components/ui/icons';
-
-const HERO_TYPING_PHRASES = [
-  'lives in us.',
-  'unites Delhi.',
-  'endures today.',
-];
 
 export function Hero() {
   const { heroMural } = BRAND_ASSETS;
@@ -27,7 +20,7 @@ export function Hero() {
             data-motion-hero-copy
             className="flex flex-col gap-5 lg:col-span-6 lg:pr-4"
           >
-            <p className="text-xs sm:text-sm font-bold tracking-[0.16em] uppercase text-primary">
+            <p className="text-xs sm:text-sm font-bold tracking-[0.1em] uppercase text-primary">
               {APPROVED_EDITORIAL_COPY.heroEyebrow}
             </p>
 
@@ -36,20 +29,8 @@ export function Hero() {
               className="font-serif text-[clamp(2.65rem,4.7vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.02em] text-foreground"
             >
               Their courage{' '}
-              <span className="italic font-bold block min-h-[1em] text-primary">
-                <span className="sr-only">lives in us.</span>
-                <TypingAnimation
-                  words={HERO_TYPING_PHRASES}
-                  loop
-                  initialFull
-                  startOnView={false}
-                  typeSpeed={85}
-                  deleteSpeed={45}
-                  pauseDelay={1600}
-                  cursorStyle="line"
-                  className="leading-[0.98] tracking-[-0.02em]"
-                  aria-hidden="true"
-                />
+              <span className="italic font-bold block text-primary">
+                lives in us.
               </span>
             </h1>
 
@@ -119,7 +100,7 @@ export function Hero() {
                 <span className="text-[var(--chart-1)]">Delhi 2026 Edition</span>
               </div>
 
-              <figcaption className="border-x border-b border-border border-l-4 border-l-primary bg-muted px-3.5 py-2.5 text-left text-[13px] leading-[1.5] tracking-[0.005em] font-medium text-muted-foreground">
+              <figcaption className="border-x border-b border-border bg-muted px-3.5 py-2.5 text-left text-[13px] leading-[1.5] tracking-[0.005em] font-medium text-muted-foreground">
                 {heroMural.caption}
               </figcaption>
             </div>
