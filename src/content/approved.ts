@@ -38,13 +38,13 @@ export interface PortraitRecord {
 
 export const BRAND_ASSETS = {
   heroMural: {
-    src: '/assets/aistudio/women_of_resolve_manipuri_harvest_mural_e60c7639.png',
-    originalPath: 'assets/hero/women_of_resolve_manipuri_harvest_mural.png',
+    src: '/assets/optimized/hero-image.png',
+    originalPath: 'assets/optimized/hero-image.png',
     width: 1448,
     height: 1086,
-    alt: 'Commemorative illustration titled Women of Resolve: Manipuri Harvest Mural, depicting Manipuri women standing in solidarity with raised arm and woven rice baskets.',
+    alt: 'Commemorative relief illustration depicting Manipuri women standing in resolute solidarity with raised arm, woven rice baskets, and market stalls while confronting a colonial officer during the Nupi Lan resistance.',
     caption:
-      'Commemorative illustration: Women of Resolve, Manipuri Harvest Mural. Original commissioned artwork; not an archival photograph.',
+      'Commemorative relief artwork: Nupi Lan resistance illustration with Manipuri women and woven rice baskets. Original artwork; not an archival photograph.',
   },
   logos: {
     nupi: {
