@@ -64,11 +64,13 @@ _Proposed consent text: "I agree that NUPI Delhi may use the information I provi
 
 >
 
-## 5. Free-Tier Hosting
+## 5. Free-Tier Firebase Spark Hosting
 
-### Which zero-cost host is approved for deployment (Vercel Hobby if non-commercial eligibility is confirmed, or Cloudflare Workers Free / static site + Google Form fallback)?
+### Hosting target confirmed (`Firebase Spark Static Hosting — $0`), registration delivery choice pending
 
->
+_Decision recorded (2026-12-09): Deploy on Firebase Spark free static Hosting (`https://nupi-lan.web.app`) only, with zero Vercel deployment, zero Blaze billing, zero Firebase SDK imports in `src/`, and static assets bundled directly into `dist/`. Because Spark static Hosting does not execute `api/register`, confirm whether intake should use a committee Google Form fallback (`mode: 'google-form'`) or an external `$0` Google Apps Script endpoint writing to Google Sheets._
+
+> Confirmed: Firebase Spark Hosting ($0, no Vercel / no Blaze / no Firebase Storage). Registration delivery choice (Google Form fallback URL vs. Apps Script Web App -> Google Sheets):
 
 ## Anything else?
 

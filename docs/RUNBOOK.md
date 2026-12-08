@@ -31,12 +31,12 @@
 - Reconcile any duplicate `submission_id` rows if an uncertain (`202`) retry occurred after timeout.
 - Keep paper check-in sheets printed at the registration desk in case mobile connectivity drops at Polo Ground.
 
-## 4. Firebase Spark Free Static Hosting Deployment
-- Build static output (`pnpm verify` writes `dist/`) without adding any `firebase` SDK dependency or Blaze billing.
+## 4. Sole Production Host: Firebase Spark Free Static Hosting ($0)
+- Build static output (`pnpm verify` writes pruned `dist/`) with zero `firebase` SDK dependencies, zero Firebase Storage buckets, zero Cloud Functions, and zero Blaze billing (`vercel.json` removed; Vercel is not used).
 - Validate locally before any preview/live publish: `firebase emulators:start --only hosting --project nupi-lan`
 - Preview channel (only when approved): `firebase hosting:channel:deploy preflight`
 - Live deploy (only after all release gates in `to-questionnaire-nupi-lan-launch-gates.md` are approved): `firebase deploy --only hosting`
-- Note: Free Spark Hosting serves static `dist/` only and does not run serverless `api/register.ts`; on Spark static hosting, leave `registration.open = false` (`disabled`) or use `mode: 'google-form'` once approved.
+- Note: Free Spark Hosting serves static `dist/` only and does not run serverless `api/register.ts`. Keep `registration.open = false` (`disabled`) until approved, then enable `mode: 'google-form'` (committee Google Form backed by Google Sheets) or wire an approved `$0` Google Apps Script endpoint to Google Sheets.
 
 ## 5. Rollback Procedure
 
