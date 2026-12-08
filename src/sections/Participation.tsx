@@ -100,6 +100,12 @@ export function Participation({
     attendance: null,
     competition: null,
   });
+  const [pendingRetryPayloads, setPendingRetryPayloads] = useState<
+    Record<ParticipationMode, RegistrationPayload | null>
+  >({
+    attendance: null,
+    competition: null,
+  });
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
@@ -170,6 +176,7 @@ export function Participation({
     setFieldErrors({});
     setFormBannerError(null);
     setOutcomes((prev) => ({ ...prev, [mode]: null }));
+    setPendingRetryPayloads((prev) => ({ ...prev, [mode]: null }));
     setSubmissionIds((prev) => ({ ...prev, [mode]: createSubmissionId() }));
     setTurnstileToken(null);
     setTurnstileResetSignal((n) => n + 1);
@@ -298,6 +305,12 @@ export function Participation({
     return { ok: true, payload: parsed.data };
   };
 
+  const isCompetitionCategoryLocked =
+    submitting ||
+    outcomes.competition?.kind === 'received' ||
+    outcomes.competition?.kind === 'already_received' ||
+    outcomes.competition?.kind === 'unconfirmed';
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting || !formsInteractive) return;
@@ -305,18 +318,43 @@ export function Participation({
     setFieldErrors({});
     setFormBannerError(null);
 
-    const validated = await buildValidatedPayload();
-    if (!validated.ok) {
-      setFieldErrors(validated.errors);
-      setFormBannerError(validated.summary);
-      focusFirstInvalidField(validated.errors);
-      return;
+    const preservedRetryPayload =
+      outcomes[mode]?.kind === 'unconfirmed' ? pendingRetryPayloads[mode] : null;
+
+    let payloadToSend: RegistrationPayload;
+    if (preservedRetryPayload) {
+      if (turnstileSiteKey && !turnstileToken) {
+        setFieldErrors({
+          turnstile: 'Complete the human verification check before retrying.',
+        });
+        setFormBannerError(
+          'Complete the human verification check before retrying.',
+        );
+        return;
+      }
+      payloadToSend =
+        turnstileSiteKey && turnstileToken
+          ? { ...preservedRetryPayload, turnstileToken }
+          : preservedRetryPayload;
+    } else {
+      const validated = await buildValidatedPayload();
+      if (!validated.ok) {
+        setFieldErrors(validated.errors);
+        setFormBannerError(validated.summary);
+        focusFirstInvalidField(validated.errors);
+        return;
+      }
+      payloadToSend = validated.payload;
     }
 
     setSubmitting(true);
     try {
-      const result = await submitRegistration(validated.payload);
+      const result = await submitRegistration(payloadToSend);
       setOutcomes((prev) => ({ ...prev, [mode]: result }));
+      setPendingRetryPayloads((prev) => ({
+        ...prev,
+        [mode]: result.kind === 'unconfirmed' ? payloadToSend : null,
+      }));
 
       if (result.kind === 'validation_error') {
         setFieldErrors(result.fieldErrors ?? {});
@@ -393,15 +431,25 @@ export function Participation({
             <span className="text-xs font-mono text-[var(--muted-foreground)]">
               Token preserved: {modeOutcome.submissionId}
             </span>
-            <Button
-              type="submit"
-              size="compact"
-              variant="outline"
-              disabled={submitting}
-              className="self-start"
-            >
-              Retry with same confirmation token
-            </Button>
+            <div className="flex flex-wrap gap-2.5">
+              <Button
+                type="submit"
+                size="compact"
+                variant="outline"
+                disabled={submitting}
+              >
+                Retry with same confirmation token
+              </Button>
+              <Button
+                type="button"
+                size="compact"
+                variant="ghost"
+                disabled={submitting}
+                onClick={resetForNextSubmission}
+              >
+                Start fresh with new token
+              </Button>
+            </div>
           </AlertDescription>
         </Alert>
       );
@@ -418,6 +466,11 @@ export function Participation({
     if (isCompleted) {
       return renderOutcomePanel(currentMode);
     }
+
+    const isDraftLocked =
+      submitting ||
+      (modeOutcome?.kind === 'unconfirmed' &&
+        pendingRetryPayloads[currentMode] !== null);
 
     const nameId =
       currentMode === 'attendance' ? 'full-name-attendance' : 'full-name-comp';
@@ -484,6 +537,7 @@ export function Participation({
               type="text"
               autoComplete="name"
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.fullName)}
               value={draft.fullName}
               onChange={(event) =>
@@ -506,6 +560,7 @@ export function Participation({
               autoComplete="tel"
               placeholder="+91 9XXXXXXXXX"
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.phone)}
               value={draft.phone}
               onChange={(event) =>
@@ -531,6 +586,7 @@ export function Participation({
               min={1}
               max={maxGuests}
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.guestCount)}
               value={draft.guestCount}
               onChange={(event) =>
@@ -553,6 +609,7 @@ export function Participation({
                 id="team-name-comp"
                 type="text"
                 required
+                disabled={isDraftLocked}
                 aria-invalid={Boolean(fieldErrors.teamName)}
                 value={draft.teamName}
                 onChange={(event) =>
@@ -573,6 +630,7 @@ export function Participation({
                 min={2}
                 max={20}
                 required
+                disabled={isDraftLocked}
                 aria-invalid={Boolean(fieldErrors.teamCount)}
                 value={draft.teamCount}
                 onChange={(event) =>
@@ -597,6 +655,7 @@ export function Participation({
               min={18}
               max={105}
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.ageOnEventDay)}
               value={draft.ageOnEventDay}
               onChange={(event) =>
@@ -616,6 +675,7 @@ export function Participation({
             id={consentId}
             type="checkbox"
             checked={draft.consent}
+            disabled={isDraftLocked}
             onChange={(event) =>
               setDraft((prev) => ({ ...prev, consent: event.target.checked }))
             }
@@ -881,14 +941,16 @@ export function Participation({
                         </Label>
                         <select
                           id="competition-category-preview"
+                          disabled={isCompetitionCategoryLocked}
                           value={selectedCompetitionId}
                           onChange={(event) => {
+                            if (isCompetitionCategoryLocked) return;
                             setSelectedCompetitionId(
                               event.target.value as CompetitionId,
                             );
                             setFieldErrors({});
                           }}
-                          className="flex min-h-[48px] w-full border border-[var(--control-border)] bg-[var(--paper)] px-3.5 py-2.5 text-base text-[var(--ink)]"
+                          className="flex min-h-[48px] w-full border border-[var(--control-border)] bg-[var(--paper)] px-3.5 py-2.5 text-base text-[var(--ink)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
                         >
                           {EVENT_CONFIG.competitions.map((comp) => (
                             <option key={comp.id} value={comp.id}>
@@ -896,6 +958,11 @@ export function Participation({
                             </option>
                           ))}
                         </select>
+                        {isCompetitionCategoryLocked && (
+                          <p className="text-xs text-muted-foreground">
+                            Category locked until the current competition entry completes or is cleared.
+                          </p>
+                        )}
                       </div>
 
                       <div className="border border-[var(--stone)] bg-[var(--paper)] p-4 flex flex-col gap-2">
@@ -975,14 +1042,17 @@ export function Participation({
                       <button
                         type="button"
                         aria-pressed={isSelected}
+                        disabled={isCompetitionCategoryLocked && comp.id !== selectedCompetitionId}
                         onClick={() => {
-                          setSelectedCompetitionId(comp.id);
-                          setFieldErrors({});
+                          if (!isCompetitionCategoryLocked) {
+                            setSelectedCompetitionId(comp.id);
+                            setFieldErrors({});
+                          }
                           if (mode !== 'competition') {
                             onModeChange('competition');
                           }
                         }}
-                        className={`w-full border p-4 text-left transition-colors duration-150 cursor-pointer ${
+                        className={`w-full border p-4 text-left transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${
                           isSelected
                             ? 'border-[var(--wine)] border-l-4 border-l-[var(--wine)] bg-[var(--white)]'
                             : 'border-[var(--stone)] bg-[var(--paper)] hover:border-[var(--control-border)] hover:bg-[var(--white)]'

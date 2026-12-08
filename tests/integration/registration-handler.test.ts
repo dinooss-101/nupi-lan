@@ -255,3 +255,72 @@ test('Hardened guards: missing Origin (403), guestCountMax config (422), Turnsti
   });
   assert.equal(failedLookup.status, 503);
 });
+
+test('Concurrent requests sharing a submissionId serialize cleanly without duplicate rows or 409 bypass', async () => {
+  const underlying = new InMemoryRegistrationStore();
+  let findCalls = 0;
+  const slowStore: RegistrationStore = {
+    async findBySubmissionId(submissionId) {
+      findCalls += 1;
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      return underlying.findBySubmissionId(submissionId);
+    },
+    async appendRow(row, meta) {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      return underlying.appendRow(row, meta);
+    },
+  };
+
+  const deps = {
+    store: slowStore,
+    config: OPEN_CONFIG,
+    env: {
+      registrationOpen: true,
+      registrationMode: 'native' as const,
+      allowedOrigin: 'https://nupilan2026.example',
+    },
+    now: () => new Date('2026-12-08T10:00:00+05:30'),
+  };
+
+  const [same1, same2] = await Promise.all([
+    register(makeRequest(VALID_ATTENDANCE_BODY), deps),
+    register(makeRequest(VALID_ATTENDANCE_BODY), deps),
+  ]);
+  assert.deepEqual([same1.status, same2.status], [201, 200]);
+  assert.equal(underlying.rows.length, 1);
+  assert.equal(findCalls, 2);
+
+  const conflictId = '99999999-9999-4999-8999-999999999999';
+  const [okRes, conflictRes] = await Promise.all([
+    register(makeRequest({ ...VALID_ATTENDANCE_BODY, submissionId: conflictId }), deps),
+    register(
+      makeRequest({
+        ...VALID_ATTENDANCE_BODY,
+        submissionId: conflictId,
+        fullName: 'Different Claimant',
+      }),
+      deps,
+    ),
+  ]);
+  assert.deepEqual([okRes.status, conflictRes.status], [201, 409]);
+  assert.equal(underlying.rows.length, 2);
+});
+
+test('Rate limiter evicts expired buckets so historical IPs do not grow unboundedly', async () => {
+  const limiter = createBurstRateLimiter({ windowMs: 10, maxRequests: 1 });
+  const reqIp1 = new Request('https://nupilan2026.example/api/register', {
+    method: 'POST',
+    headers: { 'cf-connecting-ip': '203.0.113.10' },
+  });
+  const reqIp2 = new Request('https://nupilan2026.example/api/register', {
+    method: 'POST',
+    headers: { 'cf-connecting-ip': '203.0.113.11' },
+  });
+
+  assert.equal((await limiter.check(reqIp1)).allowed, true);
+  assert.equal((await limiter.check(reqIp1)).allowed, false);
+
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.equal((await limiter.check(reqIp2)).allowed, true);
+  assert.equal((await limiter.check(reqIp1)).allowed, true);
+});

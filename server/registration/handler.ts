@@ -33,6 +33,43 @@ export interface RateLimiter {
   check(request: Request): Promise<{ allowed: boolean; retryAfterSeconds?: number }>;
 }
 
+const MAX_RATE_LIMIT_BUCKETS = 10_000;
+
+const submissionLocksByStore = new WeakMap<
+  RegistrationStore,
+  Map<string, Promise<void>>
+>();
+
+async function withSubmissionLock<T>(
+  store: RegistrationStore,
+  submissionId: string,
+  fn: () => Promise<T>,
+): Promise<T> {
+  let storeLocks = submissionLocksByStore.get(store);
+  if (!storeLocks) {
+    storeLocks = new Map<string, Promise<void>>();
+    submissionLocksByStore.set(store, storeLocks);
+  }
+
+  const prev = storeLocks.get(submissionId) ?? Promise.resolve();
+  let releaseCurrent: () => void = () => {};
+  const next = new Promise<void>((resolve) => {
+    releaseCurrent = resolve;
+  });
+  const chained = prev.then(() => next);
+  storeLocks.set(submissionId, chained);
+
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    releaseCurrent();
+    if (storeLocks.get(submissionId) === chained) {
+      storeLocks.delete(submissionId);
+    }
+  }
+}
+
 /**
  * Simple in-memory burst rate limiter keyed only on platform-verified client IP
  * headers (never spoofable X-Forwarded-For), defaulting to an instance-wide bucket.
@@ -46,13 +83,25 @@ export function createBurstRateLimiter(options: {
   return {
     async check(request: Request) {
       const now = Date.now();
+      for (const [bucketKey, bucket] of buckets) {
+        if (now >= bucket.resetAtMs) {
+          buckets.delete(bucketKey);
+        }
+      }
+
       const key =
         request.headers.get('cf-connecting-ip') ??
         request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() ??
         'instance-default';
 
       const current = buckets.get(key);
-      if (!current || now >= current.resetAtMs) {
+      if (!current) {
+        if (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+          const oldestKey = buckets.keys().next().value;
+          if (oldestKey !== undefined) {
+            buckets.delete(oldestKey);
+          }
+        }
         buckets.set(key, { count: 1, resetAtMs: now + options.windowMs });
         return { allowed: true };
       }
@@ -305,56 +354,72 @@ export async function register(
   });
   const fingerprintHash = computeCanonicalFingerprint(row);
 
-  let existing: StoredRegistration | null;
-  try {
-    existing = await deps.store.findBySubmissionId(payload.submissionId);
-  } catch {
-    return jsonResponse(503, {
-      code: 'STORE_UNAVAILABLE',
-      message:
-        'Registration storage is temporarily unavailable. Please try again shortly.',
-    });
-  }
-
-  if (existing) {
-    if (existing.fingerprintHash !== fingerprintHash) {
-      return jsonResponse(409, {
-        code: 'SUBMISSION_CONFLICT',
+  return withSubmissionLock(deps.store, payload.submissionId, async () => {
+    let existing: StoredRegistration | null;
+    try {
+      existing = await deps.store.findBySubmissionId(payload.submissionId);
+    } catch {
+      return jsonResponse(503, {
+        code: 'STORE_UNAVAILABLE',
         message:
-          'This submission token was already used with different details.',
+          'Registration storage is temporarily unavailable. Please try again shortly.',
       });
     }
-    return jsonResponse(200, {
-      status: 'already_received',
-      registrationId: existing.registrationId,
-    });
-  }
 
-  const outcome = await deps.store.appendRow(row, {
-    registrationId,
-    submissionId: payload.submissionId,
-    fingerprintHash,
-  });
+    if (existing) {
+      if (existing.fingerprintHash !== fingerprintHash) {
+        return jsonResponse(409, {
+          code: 'SUBMISSION_CONFLICT',
+          message:
+            'This submission token was already used with different details.',
+        });
+      }
+      return jsonResponse(200, {
+        status: 'already_received',
+        registrationId: existing.registrationId,
+      });
+    }
 
-  if (outcome.kind === 'ambiguous') {
-    return jsonResponse(202, {
-      status: 'unconfirmed',
+    const outcome = await deps.store.appendRow(row, {
+      registrationId,
       submissionId: payload.submissionId,
-      message:
-        'Your submission could not be confirmed yet. Keep this reference and retry without changing details.',
+      fingerprintHash,
     });
-  }
 
-  if (outcome.kind === 'unavailable') {
-    return jsonResponse(503, {
-      code: 'STORE_UNAVAILABLE',
-      message:
-        'Registration storage is temporarily unavailable. Please try again shortly.',
+    if (outcome.kind === 'already_exists') {
+      if (outcome.existing.fingerprintHash !== fingerprintHash) {
+        return jsonResponse(409, {
+          code: 'SUBMISSION_CONFLICT',
+          message:
+            'This submission token was already used with different details.',
+        });
+      }
+      return jsonResponse(200, {
+        status: 'already_received',
+        registrationId: outcome.existing.registrationId,
+      });
+    }
+
+    if (outcome.kind === 'ambiguous') {
+      return jsonResponse(202, {
+        status: 'unconfirmed',
+        submissionId: payload.submissionId,
+        message:
+          'Your submission could not be confirmed yet. Keep this reference and retry without changing details.',
+      });
+    }
+
+    if (outcome.kind === 'unavailable') {
+      return jsonResponse(503, {
+        code: 'STORE_UNAVAILABLE',
+        message:
+          'Registration storage is temporarily unavailable. Please try again shortly.',
+      });
+    }
+
+    return jsonResponse(201, {
+      status: 'received',
+      registrationId,
     });
-  }
-
-  return jsonResponse(201, {
-    status: 'received',
-    registrationId,
   });
 }
