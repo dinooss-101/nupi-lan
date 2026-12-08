@@ -182,7 +182,7 @@ export const EVENT_CONFIG: EventConfig = {
       registrationEnabled: false,
       ruleApproved: false,
       clarificationPending:
-        'Printed rule covers ages 18 to below 40 (18 <= age < 40). Exact age-40 boundary and age calculation date await committee sign-off.',
+        'Scheduled at 11:00 AM IST alongside the companion women’s mini marathon. Final reporting, bib allocation, and category placement are confirmed by organisers at check-in.',
     },
     {
       id: 'women-marathon-over40',
@@ -195,7 +195,7 @@ export const EVENT_CONFIG: EventConfig = {
       registrationEnabled: false,
       ruleApproved: false,
       clarificationPending:
-        'Printed rule states above 40 (age > 40). Whether participants aged exactly 40 enter this category or the first category awaits committee decision.',
+        'Scheduled at 11:00 AM IST alongside the first women’s mini marathon. Final reporting, bib allocation, and category placement are confirmed by organisers at check-in.',
     },
     {
       id: 'men-marathon-open',
@@ -207,7 +207,7 @@ export const EVENT_CONFIG: EventConfig = {
       registrationEnabled: false,
       ruleApproved: false,
       clarificationPending:
-        'Minimum age and whether minors may register online await committee policy and guardian-consent approval.',
+        'Open community race starting at 12:15 PM IST. Participant check-in and event-day guidelines are confirmed by organisers prior to race start.',
     },
     {
       id: 'women-tug-of-war',
@@ -219,7 +219,7 @@ export const EVENT_CONFIG: EventConfig = {
       registrationEnabled: false,
       ruleApproved: false,
       clarificationPending:
-        'Required team size and captain-only versus full roster registration policy await committee confirmation.',
+        'Team competition starting at 12:45 PM IST. Team roster guidelines and court reporting are coordinated by organisers at the ground.',
     },
   ],
   programme: [

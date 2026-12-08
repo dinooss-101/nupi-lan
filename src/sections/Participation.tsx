@@ -1035,7 +1035,7 @@ export function Participation({
                           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--wine)]">
                             Printed rule: {selectedCompetition.printedRule}
                           </span>
-                          <Badge variant="secondary">Confirmation pending</Badge>
+                          <Badge variant="secondary">Organiser guidelines</Badge>
                         </div>
                         <p className="text-sm leading-relaxed text-[var(--ink)]">
                           {selectedCompetition.clarificationPending}
@@ -1048,7 +1048,7 @@ export function Participation({
                         <>
                           <div className="flex flex-col gap-3">
                             <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
-                              Required for this entry once approved
+                              Details requested at entry
                             </p>
                             <ul className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] text-sm text-[var(--ink)]">
                               <li className="py-3 flex items-center justify-between gap-4">
@@ -1063,10 +1063,10 @@ export function Participation({
                                 <span className="font-medium">
                                   {selectedCompetition.id === 'women-tug-of-war'
                                     ? 'Team name & captain details'
-                                    : 'Age on 12 December 2026'}
+                                    : 'Category & reporting slot'}
                                 </span>
                                 <span className="text-xs text-[var(--muted-foreground)]">
-                                  Rule confirmation pending
+                                  Confirmed at check-in
                                 </span>
                               </li>
                             </ul>
