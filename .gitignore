@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.scratch/
+.impeccable/
+.aistudio/
+.firebase
+.DS_Store
+*.log
+.env*
+!.env.example
