@@ -77,7 +77,7 @@ export function History() {
     >
       <div className="editorial-container">
         {/* Chronicle timeline rail distinguishing History from uniform headers */}
-        <div className="mb-10 flex flex-wrap items-center gap-3 border-b border-[var(--stone)] pb-5 text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)] tabular-nums">
+        <div className="mb-10 flex flex-wrap items-center gap-3 border-b border-[var(--stone)] pb-5 text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)] tabular-nums">
           <span className="text-[var(--wine)]">
             {APPROVED_EDITORIAL_COPY.historyEyebrow}
           </span>
@@ -115,7 +115,7 @@ export function History() {
                 data-motion-chronicle-card
                 className="flex flex-col gap-3 border-t border-[var(--stone)] pt-6 sm:border-t-0 sm:pt-0"
               >
-                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                   First Uprising · Manipur
                 </p>
                 <p className="font-serif text-5xl sm:text-6xl font-semibold italic leading-none text-[var(--wine)] tabular-nums">
@@ -135,7 +135,7 @@ export function History() {
                 data-motion-chronicle-card
                 className="flex flex-col gap-3 border-t border-[var(--stone)] pt-6 sm:border-t-0 sm:border-l sm:border-[var(--stone)] sm:pl-10 sm:pt-0"
               >
-                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                   Second Uprising · 12 Dec 1939
                 </p>
                 <p className="font-serif text-5xl sm:text-6xl font-semibold italic leading-none text-[var(--wine)] tabular-nums">
@@ -158,7 +158,7 @@ export function History() {
             <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
               Documentary archive plates
             </h3>
-            <p className="text-[13px] sm:text-sm text-[var(--muted)]">
+            <p className="text-[13px] sm:text-sm text-[var(--muted-foreground)]">
               E-Pao Nupi Lan gallery (2016) · Tap any plate to inspect full size
             </p>
           </div>
@@ -213,7 +213,7 @@ export function History() {
 
         {/* Approved historical source citations */}
         <div className="mt-10 pt-6 border-t border-[var(--stone)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
+          <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
             Historical references
           </p>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -251,7 +251,7 @@ export function History() {
               <DialogHeader>
                 <p
                   aria-live="polite"
-                  className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)] tabular-nums"
+                  className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)] tabular-nums"
                 >
                   Documentary Plate {activeSceneIndex + 1} of{' '}
                   {HISTORICAL_SCENES.length} · {activeScene.yearLabel}

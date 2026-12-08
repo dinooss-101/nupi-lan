@@ -4,20 +4,25 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 const buttonVariants = cva(
-  'group/button inline-flex max-w-full items-center justify-center gap-2.5 font-sans font-medium whitespace-normal text-center leading-snug shrink-0 select-none transition-colors duration-150 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-65 aria-invalid:border-[var(--error)] cursor-pointer disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'group/button inline-flex max-w-full items-center justify-center gap-2.5 rounded-none font-sans font-semibold whitespace-normal text-center leading-snug shrink-0 select-none transition-colors duration-150 outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-65 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 cursor-pointer disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
-          'bg-[var(--wine)] text-[var(--white)] border border-[var(--wine)] hover:bg-[var(--wine-hover)] hover:border-[var(--wine-hover)]',
+          'bg-primary text-primary-foreground border-2 border-primary hover:bg-[var(--wine-hover)] hover:border-[var(--wine-hover)]',
         outline:
-          'bg-transparent text-[var(--ink)] border border-[var(--control-border)] hover:bg-[var(--paper-subtle)] hover:border-[var(--ink)]',
+          'bg-card text-foreground border-2 border-foreground/85 hover:bg-foreground hover:text-background aria-expanded:bg-muted aria-expanded:text-foreground',
         outlineWine:
-          'bg-transparent text-[var(--wine)] border border-[var(--wine)] hover:bg-[var(--wine)] hover:text-[var(--white)]',
+          'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-primary-foreground',
+        secondary:
+          'bg-secondary text-secondary-foreground border-2 border-border hover:bg-foreground/10 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         inverseOutline:
-          'bg-transparent text-[var(--white)] border border-[var(--white)]/75 hover:bg-[var(--white)] hover:text-[var(--wine)]',
+          'bg-transparent text-primary-foreground border-2 border-primary-foreground/85 hover:bg-primary-foreground hover:text-[var(--wine-band)]',
         ghost:
-          'bg-transparent text-[var(--ink)] border border-transparent hover:bg-[var(--paper-subtle)]',
+          'bg-transparent text-foreground border-2 border-transparent hover:bg-muted aria-expanded:bg-muted',
+        destructive:
+          'bg-destructive/10 text-destructive border-2 border-destructive/40 hover:bg-destructive hover:text-destructive-foreground',
+        link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
         default:

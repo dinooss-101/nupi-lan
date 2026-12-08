@@ -23,7 +23,7 @@ export const AccordionItem = React.forwardRef<
   <AccordionPrimitive.Item
     ref={ref}
     data-slot="accordion-item"
-    className={cn('border-b border-[var(--stone)]', className)}
+    className={cn('border-b border-border', className)}
     {...props}
   />
 ));
@@ -38,7 +38,7 @@ export const AccordionTrigger = React.forwardRef<
       ref={ref}
       data-slot="accordion-trigger"
       className={cn(
-        'group/accordion-trigger flex flex-1 min-h-[48px] items-center justify-between gap-4 py-4 text-left font-sans text-sm sm:text-base font-medium text-[var(--ink)] hover:text-[var(--wine)] transition-colors duration-150 cursor-pointer [&[data-state=open]>svg]:rotate-180',
+        'group/accordion-trigger flex flex-1 min-h-[48px] items-center justify-between gap-4 py-4 text-left font-sans text-sm sm:text-base font-semibold text-foreground hover:text-primary transition-colors duration-150 cursor-pointer [&[data-state=open]>svg]:rotate-180',
         className,
       )}
       {...props}
@@ -47,7 +47,7 @@ export const AccordionTrigger = React.forwardRef<
       <ChevronDownAngularIcon
         size={18}
         data-slot="accordion-trigger-icon"
-        className="pointer-events-none shrink-0 text-[var(--wine)] transition-transform duration-150"
+        className="pointer-events-none shrink-0 text-primary transition-transform duration-150"
       />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -61,7 +61,7 @@ export const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     data-slot="accordion-content"
-    className={cn('pb-5 text-sm text-[var(--muted)] leading-relaxed', className)}
+    className={cn('pb-5 text-sm text-muted-foreground leading-relaxed', className)}
     {...props}
   >
     {children}

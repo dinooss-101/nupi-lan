@@ -143,7 +143,7 @@ export function Programme({
     <section
       id="programme"
       aria-labelledby="programme-heading"
-      className="on-wine bg-[var(--wine)] text-[var(--white)] py-16 sm:py-20 lg:py-28"
+      className="on-wine bg-[var(--wine-band)] text-[var(--white)] py-16 sm:py-20 lg:py-28"
     >
       <div className="editorial-container">
         <div className="grid grid-cols-1 gap-8 border-b border-[var(--white)]/25 pb-10 lg:grid-cols-12 lg:items-end">

@@ -3,11 +3,11 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 const alertVariants = cva(
-  'group/alert relative grid w-full gap-1.5 border px-5 py-4 text-left text-sm has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3.5 [&>svg]:mt-0.5 [&>svg]:shrink-0',
+  'group/alert relative grid w-full gap-1.5 rounded-none border-2 px-5 py-4 text-left text-sm has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3.5 [&>svg]:mt-0.5 [&>svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'border-[var(--wine)] bg-[var(--white)] text-[var(--ink)]',
+        default: 'border-primary bg-card text-card-foreground',
       },
     },
     defaultVariants: {

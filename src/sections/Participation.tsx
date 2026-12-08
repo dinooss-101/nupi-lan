@@ -368,7 +368,7 @@ export function Participation({
               {modeOutcome.registrationId}
             </span>
           </p>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             Registration records your interest only and is not a guarantee of competition eligibility, timing slot, or venue capacity. Final verification takes place on the event day in Delhi.
           </p>
           <Button
@@ -390,7 +390,7 @@ export function Participation({
           <AlertTitle>Confirmation status uncertain</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">
             <span>{modeOutcome.message}</span>
-            <span className="text-xs font-mono text-[var(--muted)]">
+            <span className="text-xs font-mono text-[var(--muted-foreground)]">
               Token preserved: {modeOutcome.submissionId}
             </span>
             <Button
@@ -685,7 +685,7 @@ export function Participation({
               <ExternalLinkIcon size={16} data-icon="inline-end" />
             </a>
           </Button>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             {fallbackNote}
           </p>
         </>
@@ -699,7 +699,7 @@ export function Participation({
             <LockAngularIcon size={16} data-icon="inline-start" />
             <span>{closedLabel}</span>
           </Button>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             {closedNote}
           </p>
         </>
@@ -792,7 +792,7 @@ export function Participation({
                   <Card>
                     <CardHeader>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                           General Attendance
                         </p>
                         <Badge variant="outlineWine">
@@ -819,21 +819,21 @@ export function Participation({
                       ) : (
                         <>
                           <div className="flex flex-col gap-3">
-                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
+                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
                               Details requested when registration opens
                             </p>
                             <ul className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] text-sm text-[var(--ink)]">
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Full name</span>
-                                <span className="text-xs text-[var(--muted)]">Required</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Required</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Mobile number (+91)</span>
-                                <span className="text-xs text-[var(--muted)]">For event updates</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">For event updates</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Group headcount</span>
-                                <span className="text-xs text-[var(--muted)]">Optional estimate</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Optional estimate</span>
                               </li>
                             </ul>
                           </div>
@@ -861,7 +861,7 @@ export function Participation({
                   <Card>
                     <CardHeader>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                           Sports Entry &amp; Eligibility Inspector
                         </p>
                         <Badge variant="outlineWine">
@@ -915,17 +915,17 @@ export function Participation({
                       ) : (
                         <>
                           <div className="flex flex-col gap-3">
-                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
+                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
                               Required for this entry once approved
                             </p>
                             <ul className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] text-sm text-[var(--ink)]">
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Participant full name</span>
-                                <span className="text-xs text-[var(--muted)]">Required</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Required</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Mobile number (+91)</span>
-                                <span className="text-xs text-[var(--muted)]">Required</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Required</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">
@@ -933,7 +933,7 @@ export function Participation({
                                     ? 'Team name & captain details'
                                     : 'Age on 12 December 2026'}
                                 </span>
-                                <span className="text-xs text-[var(--muted)]">
+                                <span className="text-xs text-[var(--muted-foreground)]">
                                   Rule confirmation pending
                                 </span>
                               </li>
@@ -961,7 +961,7 @@ export function Participation({
                 <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
                   Printed competition categories
                 </h3>
-                <p className="text-sm leading-relaxed text-[var(--muted)]">
+                <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                   Click any event to inspect its printed rule. Cash prizes are withheld until confirmed by the committee.
                 </p>
               </div>
@@ -990,7 +990,7 @@ export function Participation({
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-sans text-[15px] font-semibold text-[var(--ink)]">
-                            <span className="mr-2 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--muted)] tabular-nums">
+                            <span className="mr-2 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--muted-foreground)] tabular-nums">
                               0{index + 1}
                             </span>
                             {comp.label}
@@ -999,7 +999,7 @@ export function Participation({
                             {comp.timeDisplayIST}
                           </Badge>
                         </div>
-                        <p className="mt-1.5 text-xs text-[var(--muted)]">
+                        <p className="mt-1.5 text-xs text-[var(--muted-foreground)]">
                           Printed rule:{' '}
                           <span className="font-medium text-[var(--ink)]">
                             {comp.printedRule}
@@ -1043,7 +1043,7 @@ export function Participation({
                         {gate.status === 'approved' ? 'Confirmed' : 'Pending'}
                       </Badge>
                     </dt>
-                    <dd className="text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
+                    <dd className="text-xs sm:text-sm leading-relaxed text-[var(--muted-foreground)]">
                       {gate.detail}
                     </dd>
                   </div>

@@ -113,7 +113,7 @@ export function Memorial() {
           </div>
 
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:shrink-0">
-            <p className="text-sm font-medium text-[var(--muted)] tabular-nums">
+            <p className="text-sm font-medium text-[var(--muted-foreground)] tabular-nums">
               Showing {visiblePortraits.length} of{' '}
               <NumberTicker
                 value={PORTRAIT_RECORDS.length}
@@ -239,10 +239,10 @@ export function Memorial() {
         )}
 
         <div className="mt-8 border-t border-[var(--stone)] pt-6 flex flex-col gap-1.5">
-          <p className="text-[13px] sm:text-sm leading-[1.5] text-[var(--muted)]">
+          <p className="text-[13px] sm:text-sm leading-[1.5] text-[var(--muted-foreground)]">
             {APPROVED_EDITORIAL_COPY.memorialAttribution}
           </p>
-          <p className="text-xs leading-[1.5] text-[var(--muted)]">
+          <p className="text-xs leading-[1.5] text-[var(--muted-foreground)]">
             Archival reproduction permissions and final caption verification remain subject to committee sign-off prior to public release.
           </p>
         </div>
@@ -263,7 +263,7 @@ export function Memorial() {
               <DialogHeader>
                 <p
                   aria-live="polite"
-                  className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)] tabular-nums"
+                  className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)] tabular-nums"
                 >
                   Archival Record {selectedIndex + 1} of{' '}
                   {PORTRAIT_RECORDS.length}
@@ -316,7 +316,7 @@ export function Memorial() {
                       &ldquo;{selectedPortrait.originalCaptionName}&rdquo;).
                     </p>
                   )}
-                <p className="text-xs text-[var(--muted)]">
+                <p className="text-xs text-[var(--muted-foreground)]">
                   Reproduction permission and final caption verification pending committee approval.
                 </p>
               </div>

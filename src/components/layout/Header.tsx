@@ -60,7 +60,7 @@ export function Header({
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[var(--stone)] bg-[var(--paper)]">
+      <header className="sticky top-0 z-40 border-b-2 border-foreground/15 bg-background">
         <div className="editorial-container flex h-[60px] items-center justify-between gap-6 lg:h-[72px]">
           <div className="flex items-center gap-4 shrink-0">
             <a
@@ -73,7 +73,7 @@ export function Header({
               aria-hidden="true"
               className="hidden xl:inline-block h-4 w-px bg-[var(--stone)]"
             />
-            <span className="hidden xl:inline-block text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)] tabular-nums whitespace-nowrap">
+            <span className="hidden xl:inline-block text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">
               12 Dec 2026 · Delhi
             </span>
           </div>

@@ -9,7 +9,7 @@ export function Card({
     <div
       data-slot="card"
       className={cn(
-        'flex flex-col border border-[var(--stone)] bg-[var(--white)] text-[var(--ink)]',
+        'flex flex-col rounded-none border-2 border-border bg-card text-card-foreground',
         className,
       )}
       {...props}
@@ -24,7 +24,10 @@ export function CardHeader({
   return (
     <div
       data-slot="card-header"
-      className={cn('flex flex-col gap-1.5 border-b border-[var(--stone)] p-6 sm:p-8', className)}
+      className={cn(
+        'flex flex-col gap-1.5 border-b border-border p-6 sm:p-8',
+        className,
+      )}
       {...props}
     />
   );
@@ -37,7 +40,10 @@ export function CardTitle({
   return (
     <h3
       data-slot="card-title"
-      className={cn('font-serif text-2xl sm:text-3xl font-semibold text-[var(--ink)]', className)}
+      className={cn(
+        'font-serif text-2xl sm:text-3xl font-bold text-card-foreground',
+        className,
+      )}
       {...props}
     />
   );
@@ -50,7 +56,23 @@ export function CardDescription({
   return (
     <p
       data-slot="card-description"
-      className={cn('text-sm leading-relaxed text-[var(--muted)]', className)}
+      className={cn('text-sm leading-relaxed text-muted-foreground', className)}
+      {...props}
+    />
+  );
+}
+
+export function CardAction({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="card-action"
+      className={cn(
+        'self-start justify-self-end',
+        className,
+      )}
       {...props}
     />
   );
@@ -76,7 +98,10 @@ export function CardFooter({
   return (
     <div
       data-slot="card-footer"
-      className={cn('flex items-center border-t border-[var(--stone)] px-6 py-4 sm:px-8', className)}
+      className={cn(
+        'flex items-center rounded-none border-t border-border px-6 py-4 sm:px-8',
+        className,
+      )}
       {...props}
     />
   );

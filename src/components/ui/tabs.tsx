@@ -20,12 +20,12 @@ export function Tabs({
 }
 
 const tabsListVariants = cva(
-  'group/tabs-list inline-grid w-full sm:w-fit items-stretch border border-[var(--control-border)] text-[var(--ink)]',
+  'group/tabs-list inline-grid w-full sm:w-fit items-stretch rounded-none border-2 border-foreground/80 text-foreground',
   {
     variants: {
       variant: {
-        default: 'bg-[var(--paper-subtle)]',
-        line: 'border-0 border-b border-[var(--stone)] bg-transparent',
+        default: 'bg-muted',
+        line: 'border-0 border-b-2 border-border bg-transparent',
       },
     },
     defaultVariants: {
@@ -58,7 +58,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'relative inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-center font-sans text-sm sm:text-[15px] font-semibold text-[var(--ink)] transition-colors duration-150 select-none cursor-pointer hover:bg-[var(--white)] data-[state=active]:bg-[var(--wine)] data-[state=active]:text-[var(--white)] data-[state=active]:hover:bg-[var(--wine)] disabled:pointer-events-none disabled:opacity-50',
+        'relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-none px-5 py-3 text-center font-sans text-sm sm:text-[15px] font-bold text-foreground transition-colors duration-150 select-none cursor-pointer hover:bg-card data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary disabled:pointer-events-none disabled:opacity-50',
         className,
       )}
       {...props}
