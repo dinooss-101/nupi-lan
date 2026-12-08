@@ -5,7 +5,12 @@ import {
   PORTRAIT_RECORDS,
 } from '../content/approved';
 import { useMotionStage } from '../lib/motion/MotionStage';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
+import { ArchivalLens } from '../components/ui/lens';
+import { NumberTicker } from '../components/ui/number-ticker';
+import { StripedPattern } from '../components/ui/striped-pattern';
+import { TextAnimate } from '../components/ui/text-animate';
 import {
   Dialog,
   DialogContent,
@@ -95,12 +100,13 @@ export function Memorial() {
                 className="h-px w-12 bg-[var(--wine)]"
               />
             </div>
-            <h2
+            <TextAnimate
+              as="h2"
               id="imas-heading"
               className="font-serif text-[clamp(2rem,3.8vw,3.5rem)] font-bold leading-[1.04] text-[var(--wine)]"
             >
               {APPROVED_EDITORIAL_COPY.memorialHeading}
-            </h2>
+            </TextAnimate>
             <p className="max-w-[58ch] text-base sm:text-lg leading-[1.65] text-[var(--ink)]">
               {APPROVED_EDITORIAL_COPY.memorialIntro}
             </p>
@@ -108,7 +114,12 @@ export function Memorial() {
 
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:shrink-0">
             <p className="text-sm font-medium text-[var(--muted)] tabular-nums">
-              Showing {visiblePortraits.length} of {PORTRAIT_RECORDS.length}{' '}
+              Showing {visiblePortraits.length} of{' '}
+              <NumberTicker
+                value={PORTRAIT_RECORDS.length}
+                startValue={11}
+                className="font-semibold text-[var(--ink)]"
+              />{' '}
               archival records
             </p>
             <Button
@@ -163,6 +174,9 @@ export function Memorial() {
                 </span>
               </button>
               <figcaption className="mt-3 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
+                  Record {String(idx + 1).padStart(2, '0')}
+                </span>
                 <p className="font-sans text-sm font-semibold leading-[1.45] text-[var(--ink)] break-words">
                   {portrait.displayName}
                 </p>
@@ -176,26 +190,33 @@ export function Memorial() {
           ))}
 
           {/* Dedicated tribute tile always stays visible to honour unnamed participants */}
-          <div
-            data-motion-portrait
-            className="flex flex-col justify-between border border-[var(--wine)] bg-[var(--wine)] p-5 text-[var(--white)] aspect-[424/637] min-w-0"
-          >
-            <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--white)]/85">
-              Remembering our Imas
-            </p>
-            <div className="flex flex-col gap-3">
-              <p className="font-serif text-2xl font-semibold leading-tight">
-                Known and unknown
+          <BlurFade delay={0.08} offset={8} className="min-w-0">
+            <div
+              data-motion-portrait
+              className="relative overflow-hidden flex flex-col justify-between border border-[var(--wine)] bg-[var(--wine)] p-5 text-[var(--white)] aspect-[424/637] min-w-0"
+            >
+              <StripedPattern
+                width={14}
+                height={14}
+                className="text-[var(--white)]/10"
+              />
+              <p className="relative z-10 text-xs font-semibold tracking-[0.12em] uppercase text-[var(--white)]/85">
+                Remembering our Imas
               </p>
-              <div aria-hidden="true" className="h-px w-10 bg-[var(--white)]/50" />
-              <p className="text-sm leading-relaxed text-[var(--white)]/90">
-                For every Ima whose courage shaped our history and whose story remains unrecorded.
+              <div className="relative z-10 flex flex-col gap-3">
+                <p className="font-serif text-2xl font-semibold leading-tight">
+                  Known and unknown
+                </p>
+                <div aria-hidden="true" className="h-px w-10 bg-[var(--white)]/50" />
+                <p className="text-sm leading-relaxed text-[var(--white)]/90">
+                  For every Ima whose courage shaped our history and whose story remains unrecorded.
+                </p>
+              </div>
+              <p className="relative z-10 text-xs text-[var(--white)]/85 tabular-nums">
+                {PORTRAIT_RECORDS.length} archival records available
               </p>
             </div>
-            <p className="text-xs text-[var(--white)]/80">
-              {PORTRAIT_RECORDS.length} archival records available
-            </p>
-          </div>
+          </BlurFade>
         </div>
 
         {!showAll && (
@@ -246,18 +267,23 @@ export function Memorial() {
 
               <m.div
                 key={selectedPortrait.id}
-                initial={{ opacity: 0.75, x: 8 }}
+                initial={{ opacity: 0.85, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="border border-[var(--stone)] bg-[var(--paper-subtle)] p-2"
               >
-                <img
-                  src={selectedPortrait.src}
-                  alt={`Archival photograph of ${selectedPortrait.displayName}`}
-                  width={selectedPortrait.width}
-                  height={selectedPortrait.height}
-                  className="mx-auto block max-h-[52vh] w-auto object-contain"
-                />
+                <ArchivalLens
+                  ariaLabel={`Zoomable portrait of ${selectedPortrait.displayName}`}
+                >
+                  <div className="p-2 bg-[var(--paper-subtle)]">
+                    <img
+                      src={selectedPortrait.src}
+                      alt={`Archival photograph of ${selectedPortrait.displayName}`}
+                      width={selectedPortrait.width}
+                      height={selectedPortrait.height}
+                      className="mx-auto block max-h-[50vh] w-auto object-contain"
+                    />
+                  </div>
+                </ArchivalLens>
               </m.div>
 
               <div className="flex flex-col gap-2 border-t border-[var(--stone)] pt-4">

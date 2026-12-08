@@ -13,7 +13,7 @@ export function MobileActionBar({
     <nav
       aria-label="Quick actions"
       aria-hidden={hiddenInTargetSection}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-[var(--control-border)] bg-[var(--paper)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t-2 border-[var(--wine)] bg-[var(--paper)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 md:hidden ${
         hiddenInTargetSection
           ? 'translate-y-full pointer-events-none'
           : 'translate-y-0'

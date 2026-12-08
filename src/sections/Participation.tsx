@@ -22,7 +22,9 @@ import {
 } from '../components/ui/accordion';
 import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
 import { Badge } from '../components/ui/badge';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
+import { TextAnimate } from '../components/ui/text-animate';
 import {
   Card,
   CardContent,
@@ -723,12 +725,13 @@ export function Participation({
               className="h-px w-12 bg-[var(--wine)]"
             />
           </div>
-          <h2
+          <TextAnimate
+            as="h2"
             id="participate-heading"
             className="font-serif text-[clamp(2rem,3.8vw,3.5rem)] font-bold leading-[1.04] text-[var(--wine)]"
           >
             {APPROVED_EDITORIAL_COPY.participationHeading}
-          </h2>
+          </TextAnimate>
           <p className="max-w-[60ch] text-base sm:text-lg leading-[1.65] text-[var(--ink)]">
             {APPROVED_EDITORIAL_COPY.participationIntro} General attendance is optional and separate from sports registration.
           </p>
@@ -953,7 +956,7 @@ export function Participation({
             </div>
 
             {/* Right 5 cols: interactive competition categories */}
-            <div className="lg:col-span-5 flex flex-col gap-5">
+            <BlurFade delay={0.06} offset={8} className="lg:col-span-5 flex flex-col gap-5">
               <div className="flex flex-col gap-1">
                 <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
                   Printed competition categories
@@ -964,7 +967,7 @@ export function Participation({
               </div>
 
               <ul className="flex flex-col gap-3">
-                {EVENT_CONFIG.competitions.map((comp) => {
+                {EVENT_CONFIG.competitions.map((comp, index) => {
                   const isSelected =
                     mode === 'competition' && comp.id === selectedCompetitionId;
                   return (
@@ -981,12 +984,15 @@ export function Participation({
                         }}
                         className={`w-full border p-4 text-left transition-colors duration-150 cursor-pointer ${
                           isSelected
-                            ? 'border-[var(--wine)] bg-[var(--white)]'
+                            ? 'border-[var(--wine)] border-l-4 border-l-[var(--wine)] bg-[var(--white)]'
                             : 'border-[var(--stone)] bg-[var(--paper)] hover:border-[var(--control-border)] hover:bg-[var(--white)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-sans text-[15px] font-semibold text-[var(--ink)]">
+                            <span className="mr-2 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--muted)] tabular-nums">
+                              0{index + 1}
+                            </span>
                             {comp.label}
                           </span>
                           <Badge variant={isSelected ? 'default' : 'secondary'}>
@@ -1004,7 +1010,7 @@ export function Participation({
                   );
                 })}
               </ul>
-            </div>
+            </BlurFade>
           </div>
         </Tabs>
 

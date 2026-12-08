@@ -6,7 +6,10 @@ import {
   getScheduledProgrammeIndicator,
 } from '../lib/time';
 import { Badge } from '../components/ui/badge';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
+import { NumberTicker } from '../components/ui/number-ticker';
+import { TextAnimate } from '../components/ui/text-animate';
 import { ArrowRightIcon } from '../components/ui/icons';
 
 function PhaseColumn({
@@ -36,10 +39,11 @@ function PhaseColumn({
   }
 
   return (
-    <div
-      data-motion-phase
-      className="flex flex-col justify-between border-t border-[var(--white)]/30 pt-6 lg:border-t-0 lg:pt-0"
-    >
+    <BlurFade offset={8} duration={0.32}>
+      <div
+        data-motion-phase
+        className="flex flex-col justify-between border-t border-[var(--white)]/30 pt-6 lg:border-t-0 lg:pt-0"
+      >
       <div>
         <div className="border-b border-[var(--white)]/30 pb-3">
           <h3 className="font-serif text-2xl font-semibold text-[var(--white)]">
@@ -57,7 +61,7 @@ function PhaseColumn({
               className="py-4 first:pt-1"
             >
               {group.entries.length > 1 ? (
-                <div className="border border-[var(--white)]/35 bg-[var(--wine-deep)] p-3.5 flex flex-col gap-3">
+                <div className="border border-[var(--white)]/35 border-l-4 border-l-[var(--white)] bg-[var(--wine-deep)] p-3.5 flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--white)]/25 pb-2">
                     <span className="font-sans text-sm font-semibold tracking-[0.04em] text-[var(--white)] tabular-nums">
                       {group.displayTimeIST} IST
@@ -109,7 +113,8 @@ function PhaseColumn({
           {footerSlot}
         </div>
       )}
-    </div>
+      </div>
+    </BlurFade>
   );
 }
 
@@ -146,12 +151,13 @@ export function Programme({
             <p className="text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase text-[var(--white)]/85">
               {APPROVED_EDITORIAL_COPY.programmeEyebrow} · 10:00 AM to 03:00 PM+ IST
             </p>
-            <h2
+            <TextAnimate
+              as="h2"
               id="programme-heading"
               className="font-serif text-[clamp(2.2rem,4.2vw,3.8rem)] font-bold leading-[1.02] text-[var(--white)]"
             >
               {APPROVED_EDITORIAL_COPY.programmeHeading}
-            </h2>
+            </TextAnimate>
             <p className="max-w-[56ch] text-base sm:text-lg leading-[1.65] text-[var(--white)]/90">
               {APPROVED_EDITORIAL_COPY.programmeIntro} All timings follow the printed programme in Indian Standard Time (IST).
             </p>
@@ -166,8 +172,13 @@ export function Programme({
                 <p className="font-semibold text-[var(--white)] tabular-nums">
                   {EVENT_CONFIG.displayDate} · 10:00 AM IST
                 </p>
-                <p className="text-xs text-[var(--white)]/85">
-                  11 programme entries · Vote of Thanks begins 03:00 PM IST
+                <p className="text-xs text-[var(--white)]/85 tabular-nums">
+                  <NumberTicker
+                    value={EVENT_CONFIG.programme.length}
+                    startValue={1}
+                    className="font-semibold text-[var(--white)]"
+                  />{' '}
+                  programme entries · Vote of Thanks begins 03:00 PM IST
                 </p>
               </div>
             )}

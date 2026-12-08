@@ -1,6 +1,8 @@
 import { EVENT_CONFIG } from '../config/event';
 import { APPROVED_EDITORIAL_COPY, BRAND_ASSETS } from '../content/approved';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Separator } from '../components/ui/separator';
+import { TextAnimate } from '../components/ui/text-animate';
 
 const FOOTER_LINKS = [
   { href: '#top', label: 'Top' },
@@ -19,15 +21,18 @@ export function Footer() {
       id="credits"
       className="on-dark bg-[var(--ink)] text-[var(--white)] pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pt-16 md:pb-14"
     >
-      <div className="editorial-container">
+      <BlurFade className="editorial-container" offset={6} duration={0.3}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-2">
             <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--white)]/75">
               {EVENT_CONFIG.title}
             </p>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--white)]">
+            <TextAnimate
+              as="p"
+              className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--white)]"
+            >
               {APPROVED_EDITORIAL_COPY.closingMessage}
-            </p>
+            </TextAnimate>
           </div>
 
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2">
@@ -139,7 +144,7 @@ export function Footer() {
             {EVENT_CONFIG.designCredit}
           </p>
         </div>
-      </div>
+      </BlurFade>
     </footer>
   );
 }

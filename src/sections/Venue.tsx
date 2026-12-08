@@ -10,7 +10,9 @@ import {
 } from '../lib/links';
 import { VenueMapPanel } from '../components/maps/VenueMapPanel';
 import { Badge } from '../components/ui/badge';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
+import { TextAnimate } from '../components/ui/text-animate';
 import {
   Card,
   CardContent,
@@ -98,12 +100,13 @@ export function Venue() {
               />
             </div>
 
-            <h2
+            <TextAnimate
+              as="h2"
               id="visit-heading"
               className="font-serif text-[clamp(2rem,3.8vw,3.5rem)] font-bold leading-[1.04] text-[var(--wine)]"
             >
               {APPROVED_EDITORIAL_COPY.venueHeading}
-            </h2>
+            </TextAnimate>
 
             <p className="max-w-[54ch] text-base sm:text-lg leading-[1.65] text-[var(--ink)]">
               {APPROVED_EDITORIAL_COPY.venueDescription}
@@ -111,25 +114,25 @@ export function Venue() {
 
             <dl className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] pt-1">
               <div className="py-4 grid grid-cols-1 gap-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
-                  Venue &amp; Pin
+                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
+                  01 · Venue &amp; Pin
                 </dt>
                 <dd className="flex flex-col gap-1">
                   <p className="font-sans text-base font-semibold text-[var(--ink)]">
                     {venue.name}
                   </p>
                   <p className="text-sm text-[var(--ink)]">{venue.address}</p>
-                  <p className="text-xs font-medium text-[var(--wine)]">
+                  <p className="text-xs font-medium text-[var(--wine)] tabular-nums">
                     {venue.confirmed
-                      ? `Confirmed pin · Plus Code ${venue.plusCode}`
+                      ? `Confirmed pin · Plus Code ${venue.plusCode} · ${venue.coordinates?.lat.toFixed(6)}, ${venue.coordinates?.lng.toFixed(7)}`
                       : 'Exact entrance gate and directions pin to be confirmed'}
                   </p>
                 </dd>
               </div>
 
               <div className="py-4 grid grid-cols-1 gap-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
-                  Date &amp; Start
+                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
+                  02 · Date &amp; Start
                 </dt>
                 <dd className="flex flex-col gap-1">
                   <p className="font-sans text-base font-semibold text-[var(--ink)] tabular-nums">
@@ -143,7 +146,8 @@ export function Venue() {
             </dl>
           </div>
 
-          <Card className="lg:col-span-6 justify-between">
+          <BlurFade delay={0.06} offset={8} className="lg:col-span-6 flex">
+            <Card className="w-full justify-between">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
@@ -253,7 +257,8 @@ export function Venue() {
                 Return to the full 11-item IST programme
               </a>
             </CardFooter>
-          </Card>
+            </Card>
+          </BlurFade>
         </div>
       </div>
     </section>

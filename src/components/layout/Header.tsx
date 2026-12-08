@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { m } from 'motion/react';
-import { useMotionStage } from '../../lib/motion/MotionStage';
 import type { TrackedSectionId } from '../../lib/navigation/useActiveSection';
 import { Button } from '../ui/button';
 import { CloseIcon, MenuIcon } from '../ui/icons';
+import { ScrollProgress } from '../ui/scroll-progress';
 
 const NAV_LINKS: readonly { id: TrackedSectionId; href: string; label: string }[] = [
   { id: 'history', href: '#history', label: 'History' },
@@ -20,7 +20,6 @@ export function Header({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
-  const { reducedMotion } = useMotionStage();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -62,13 +61,22 @@ export function Header({
       </a>
 
       <header className="sticky top-0 z-40 border-b border-[var(--stone)] bg-[var(--paper)]">
-        <div className="editorial-container flex h-[60px] items-center justify-between gap-8 lg:h-[72px]">
-          <a
-            href="#top"
-            className="inline-flex min-h-[44px] items-center font-serif text-xl font-bold tracking-[0.06em] text-[var(--wine)] whitespace-nowrap shrink-0 lg:text-2xl"
-          >
-            NUPI LAN
-          </a>
+        <div className="editorial-container flex h-[60px] items-center justify-between gap-6 lg:h-[72px]">
+          <div className="flex items-center gap-4 shrink-0">
+            <a
+              href="#top"
+              className="inline-flex min-h-[44px] items-center font-serif text-xl font-bold tracking-[0.06em] text-[var(--wine)] whitespace-nowrap shrink-0 lg:text-2xl"
+            >
+              NUPI LAN
+            </a>
+            <span
+              aria-hidden="true"
+              className="hidden xl:inline-block h-4 w-px bg-[var(--stone)]"
+            />
+            <span className="hidden xl:inline-block text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)] tabular-nums whitespace-nowrap">
+              12 Dec 2026 · Delhi
+            </span>
+          </div>
 
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
             {NAV_LINKS.map((link) => {
@@ -109,18 +117,7 @@ export function Header({
           </div>
         </div>
 
-        {!reducedMotion && (
-          <div
-            aria-hidden="true"
-            className="h-[2px] w-full bg-[var(--stone)]/40 overflow-hidden"
-          >
-            <div
-              data-motion-progress
-              className="h-full w-full origin-left bg-[var(--wine)]"
-              style={{ transform: 'scaleX(0)' }}
-            />
-          </div>
-        )}
+        <ScrollProgress />
 
         {menuOpen && (
           <m.nav

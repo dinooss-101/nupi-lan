@@ -2,6 +2,7 @@ import { EVENT_CONFIG } from '../config/event';
 import { APPROVED_EDITORIAL_COPY, BRAND_ASSETS } from '../content/approved';
 import { getEventLifecycle } from '../lib/time';
 import { Button } from '../components/ui/button';
+import { StripedPattern } from '../components/ui/striped-pattern';
 import { TypingAnimation } from '../components/ui/typing-animation';
 import { ArrowRightIcon, LocationMarkerAngularIcon } from '../components/ui/icons';
 
@@ -105,24 +106,35 @@ export function Hero() {
           </div>
 
           <figure className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center">
-            <div className="archival-frame border border-[var(--stone)] bg-[var(--paper-subtle)]">
-              <picture>
-                <source
-                  srcSet="/assets/optimized/hero_mural_640.webp 640w, /assets/optimized/hero_mural_960.webp 960w, /assets/optimized/hero_mural.webp 1448w"
-                  sizes="(max-width: 1023px) calc(100vw - 32px), 58vw"
-                  type="image/webp"
-                />
-                <img
-                  src={heroMural.src}
-                  alt={heroMural.alt}
-                  width={heroMural.width}
-                  height={heroMural.height}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="block aspect-[4/3] w-full h-auto object-cover"
-                />
-              </picture>
+            <div className="relative border border-[var(--stone)] bg-[var(--paper-subtle)] p-2 sm:p-3.5">
+              <StripedPattern
+                width={12}
+                height={12}
+                className="text-[var(--stone)]/45"
+              />
+              <div className="archival-frame relative z-10 border border-[var(--control-border)] bg-[var(--white)]">
+                <picture>
+                  <source
+                    srcSet="/assets/optimized/hero_mural_640.webp 640w, /assets/optimized/hero_mural_960.webp 960w, /assets/optimized/hero_mural.webp 1448w"
+                    sizes="(max-width: 1023px) calc(100vw - 48px), 56vw"
+                    type="image/webp"
+                  />
+                  <img
+                    src={heroMural.src}
+                    alt={heroMural.alt}
+                    width={heroMural.width}
+                    height={heroMural.height}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="block aspect-[4/3] w-full h-auto object-cover"
+                  />
+                </picture>
+              </div>
+              <div className="relative z-10 mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--stone)] pt-2 text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
+                <span>Plate 00 · Commissioned Mural</span>
+                <span className="text-[var(--wine)]">Delhi 2026 Edition</span>
+              </div>
             </div>
             <figcaption className="mt-2.5 text-[13px] sm:text-sm leading-[1.45] text-[var(--muted)]">
               {heroMural.caption}

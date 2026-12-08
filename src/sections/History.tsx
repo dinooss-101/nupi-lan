@@ -6,7 +6,11 @@ import {
   HISTORICAL_SOURCES,
 } from '../content/approved';
 import { Badge } from '../components/ui/badge';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
+import { ArchivalLens } from '../components/ui/lens';
+import { NumberTicker } from '../components/ui/number-ticker';
+import { TextAnimate } from '../components/ui/text-animate';
 import {
   Dialog,
   DialogContent,
@@ -87,52 +91,65 @@ export function History() {
           <span aria-hidden="true" className="text-[var(--wine)]">
             /
           </span>
-          <span className="text-[var(--ink)]">2026 Delhi (87th Year)</span>
+          <span className="text-[var(--ink)]">
+            2026 Delhi (<NumberTicker value={87} startValue={70} />th Year)
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col gap-4 lg:col-span-5">
-            <h2
+            <TextAnimate
+              as="h2"
               id="history-heading"
               className="font-serif text-[clamp(2rem,3.8vw,3.5rem)] font-bold leading-[1.04] text-[var(--wine)]"
             >
               {APPROVED_EDITORIAL_COPY.historyHeading}
-            </h2>
+            </TextAnimate>
             <p className="max-w-[54ch] text-base sm:text-lg leading-[1.65] text-[var(--ink)]">
               {APPROVED_EDITORIAL_COPY.historyIntro}
             </p>
           </div>
 
           <div className="lg:col-span-7 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:border-l lg:border-[var(--stone)] lg:pl-12">
-            <article
-              data-motion-chronicle-card
-              className="flex flex-col gap-3 border-t border-[var(--stone)] pt-6 sm:border-t-0 sm:pt-0"
-            >
-              <p className="font-serif text-5xl sm:text-6xl font-semibold italic leading-none text-[var(--wine)] tabular-nums">
-                1904
-              </p>
-              <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
-                {APPROVED_EDITORIAL_COPY.history1904Title}
-              </h3>
-              <p className="max-w-[42ch] text-base leading-[1.65] text-[var(--ink)]">
-                {APPROVED_EDITORIAL_COPY.history1904Body}
-              </p>
-            </article>
+            <BlurFade delay={0.04} offset={10}>
+              <article
+                data-motion-chronicle-card
+                className="flex flex-col gap-3 border-t border-[var(--stone)] pt-6 sm:border-t-0 sm:pt-0"
+              >
+                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                  First Uprising · Manipur
+                </p>
+                <p className="font-serif text-5xl sm:text-6xl font-semibold italic leading-none text-[var(--wine)] tabular-nums">
+                  <NumberTicker value={1904} startValue={1888} />
+                </p>
+                <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
+                  {APPROVED_EDITORIAL_COPY.history1904Title}
+                </h3>
+                <p className="max-w-[42ch] text-base leading-[1.65] text-[var(--ink)]">
+                  {APPROVED_EDITORIAL_COPY.history1904Body}
+                </p>
+              </article>
+            </BlurFade>
 
-            <article
-              data-motion-chronicle-card
-              className="flex flex-col gap-3 border-t border-[var(--stone)] pt-6 sm:border-t-0 sm:border-l sm:border-[var(--stone)] sm:pl-10 sm:pt-0"
-            >
-              <p className="font-serif text-5xl sm:text-6xl font-semibold italic leading-none text-[var(--wine)] tabular-nums">
-                1939
-              </p>
-              <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
-                {APPROVED_EDITORIAL_COPY.history1939Title}
-              </h3>
-              <p className="max-w-[42ch] text-base leading-[1.65] text-[var(--ink)]">
-                {APPROVED_EDITORIAL_COPY.history1939Body}
-              </p>
-            </article>
+            <BlurFade delay={0.1} offset={10}>
+              <article
+                data-motion-chronicle-card
+                className="flex flex-col gap-3 border-t border-[var(--stone)] pt-6 sm:border-t-0 sm:border-l sm:border-[var(--stone)] sm:pl-10 sm:pt-0"
+              >
+                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                  Second Uprising · 12 Dec 1939
+                </p>
+                <p className="font-serif text-5xl sm:text-6xl font-semibold italic leading-none text-[var(--wine)] tabular-nums">
+                  <NumberTicker value={1939} startValue={1923} />
+                </p>
+                <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
+                  {APPROVED_EDITORIAL_COPY.history1939Title}
+                </h3>
+                <p className="max-w-[42ch] text-base leading-[1.65] text-[var(--ink)]">
+                  {APPROVED_EDITORIAL_COPY.history1939Body}
+                </p>
+              </article>
+            </BlurFade>
           </div>
         </div>
 
@@ -180,7 +197,12 @@ export function History() {
                   </span>
                 </button>
                 <figcaption className="mt-3 flex flex-col gap-1.5">
-                  <Badge variant="secondary">{scene.yearLabel}</Badge>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
+                      Plate 0{index + 1}
+                    </span>
+                    <Badge variant="secondary">{scene.yearLabel}</Badge>
+                  </div>
                   <p className="text-[13px] sm:text-sm leading-[1.45] text-[var(--ink)]">
                     {scene.caption}
                   </p>
@@ -237,18 +259,21 @@ export function History() {
 
               <m.div
                 key={activeScene.id}
-                initial={{ opacity: 0.75, x: 8 }}
+                initial={{ opacity: 0.85, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="border border-[var(--stone)] bg-[var(--paper-subtle)]"
               >
-                <img
-                  src={activeScene.src}
-                  alt={activeScene.caption}
-                  width={activeScene.width}
-                  height={activeScene.height}
-                  className="block w-full h-auto object-contain"
-                />
+                <ArchivalLens
+                  ariaLabel={`Zoomable archival plate: ${activeScene.caption}`}
+                >
+                  <img
+                    src={activeScene.src}
+                    alt={activeScene.caption}
+                    width={activeScene.width}
+                    height={activeScene.height}
+                    className="block w-full h-auto object-contain"
+                  />
+                </ArchivalLens>
               </m.div>
 
               <DialogDescription>{activeScene.attribution}</DialogDescription>
