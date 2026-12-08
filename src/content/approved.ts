@@ -64,8 +64,8 @@ export const BRAND_ASSETS = {
     msad: {
       src: '/assets/optimized/logos/msad.webp',
       originalPath: 'public/assets/logo/msad.jpeg',
-      width: 204,
-      height: 256,
+      width: 256,
+      height: 253,
       alt: "Manipur Students' Association Delhi (MSAD) official emblem",
     },
     meiteiHeritage: {

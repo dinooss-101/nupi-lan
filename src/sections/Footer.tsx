@@ -63,7 +63,7 @@ export function Footer() {
               <div className="flex items-center gap-4">
                 <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
                   <img
-                    src={logos.nupi.src}
+                    src={`${logos.nupi.src}?v=2`}
                     alt={logos.nupi.alt}
                     width={logos.nupi.width}
                     height={logos.nupi.height}
@@ -92,7 +92,7 @@ export function Footer() {
                   <div key={partner.shortName} className="flex items-center gap-4">
                     <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
                       <img
-                        src={partner.logo.src}
+                        src={`${partner.logo.src}?v=2`}
                         alt={partner.logo.alt}
                         width={partner.logo.width}
                         height={partner.logo.height}
@@ -123,7 +123,7 @@ export function Footer() {
               <div className="flex items-center gap-4">
                 <div className="shrink-0 border border-[var(--white)]/25 bg-[var(--white)] p-1.5">
                   <img
-                    src={logos.wari.src}
+                    src={`${logos.wari.src}?v=2`}
                     alt={logos.wari.alt}
                     width={logos.wari.width}
                     height={logos.wari.height}
