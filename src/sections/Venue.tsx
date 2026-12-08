@@ -114,7 +114,7 @@ export function Venue() {
 
             <dl className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] pt-1">
               <div className="py-4 grid grid-cols-1 gap-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
+                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)] tabular-nums">
                   01 · Venue &amp; Pin
                 </dt>
                 <dd className="flex flex-col gap-1">
@@ -131,14 +131,14 @@ export function Venue() {
               </div>
 
               <div className="py-4 grid grid-cols-1 gap-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)] tabular-nums">
+                <dt className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)] tabular-nums">
                   02 · Date &amp; Start
                 </dt>
                 <dd className="flex flex-col gap-1">
                   <p className="font-sans text-base font-semibold text-[var(--ink)] tabular-nums">
                     {EVENT_CONFIG.displayDate}
                   </p>
-                  <p className="text-sm text-[var(--muted)] tabular-nums">
+                  <p className="text-sm text-[var(--muted-foreground)] tabular-nums">
                     10:00 AM IST · Vote of Thanks begins 03:00 PM IST
                   </p>
                 </dd>
@@ -150,7 +150,7 @@ export function Venue() {
             <Card className="w-full justify-between">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                   Visitor Logistics
                 </p>
                 <Badge variant={venue.confirmed ? 'default' : 'outlineWine'}>
@@ -191,7 +191,7 @@ export function Venue() {
                     )}
                   </p>
                 ) : (
-                  <p className="text-sm leading-relaxed text-[var(--muted)]">
+                  <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                     Organiser telephone and WhatsApp lines will appear here once phone verification and publication consent are confirmed.
                   </p>
                 )}
@@ -209,7 +209,7 @@ export function Venue() {
                     <p className="text-sm font-semibold text-[var(--ink)]">
                       Save date (.ics) &amp; share event
                     </p>
-                    <p className="text-sm leading-relaxed text-[var(--muted)]">
+                    <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                       Download the IST calendar reminder with the confirmed venue pin (closing end time omitted until confirmed) or share the programme link.
                     </p>
                   </div>

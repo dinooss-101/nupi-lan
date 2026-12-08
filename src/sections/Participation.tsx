@@ -84,7 +84,10 @@ export function Participation({
   const [selectedCompetitionId, setSelectedCompetitionId] =
     useState<CompetitionId>(EVENT_CONFIG.competitions[0].id);
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [draft, setDraft] = useState<FormDraft>(INITIAL_DRAFT);
+  const [drafts, setDrafts] = useState<Record<ParticipationMode, FormDraft>>({
+    attendance: INITIAL_DRAFT,
+    competition: INITIAL_DRAFT,
+  });
   const [submissionIds, setSubmissionIds] = useState<
     Record<ParticipationMode, string>
   >(() => ({
@@ -100,6 +103,12 @@ export function Participation({
     attendance: null,
     competition: null,
   });
+  const [pendingRetryPayloads, setPendingRetryPayloads] = useState<
+    Record<ParticipationMode, RegistrationPayload | null>
+  >({
+    attendance: null,
+    competition: null,
+  });
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
@@ -110,6 +119,36 @@ export function Participation({
 
   const currentSubmissionId = submissionIds[mode];
   const submissionOutcome = outcomes[mode];
+  const activeDraft = drafts[mode];
+
+  const updateDraft = (targetMode: ParticipationMode, patch: Partial<FormDraft>) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [targetMode]: { ...prev[targetMode], ...patch },
+    }));
+  };
+
+  const getDisplayedDraft = (targetMode: ParticipationMode): FormDraft => {
+    const frozen = pendingRetryPayloads[targetMode];
+    if (!frozen) return drafts[targetMode];
+    return {
+      fullName: frozen.fullName,
+      phone: frozen.phone,
+      guestCount: frozen.mode === 'attendance' ? String(frozen.guestCount) : '1',
+      ageOnEventDay:
+        frozen.mode === 'competition' && frozen.ageOnEventDay !== undefined
+          ? String(frozen.ageOnEventDay)
+          : '',
+      teamName:
+        frozen.mode === 'competition' && frozen.teamName ? frozen.teamName : '',
+      teamCount:
+        frozen.mode === 'competition' && frozen.teamCount !== undefined
+          ? String(frozen.teamCount)
+          : '',
+      consent: frozen.consent,
+      website: frozen.website,
+    };
+  };
 
   const summaryId = useId();
   const { refreshScrollChoreography } = useMotionStage();
@@ -166,10 +205,11 @@ export function Participation({
   };
 
   const resetForNextSubmission = () => {
-    setDraft(INITIAL_DRAFT);
+    setDrafts((prev) => ({ ...prev, [mode]: INITIAL_DRAFT }));
     setFieldErrors({});
     setFormBannerError(null);
     setOutcomes((prev) => ({ ...prev, [mode]: null }));
+    setPendingRetryPayloads((prev) => ({ ...prev, [mode]: null }));
     setSubmissionIds((prev) => ({ ...prev, [mode]: createSubmissionId() }));
     setTurnstileToken(null);
     setTurnstileResetSignal((n) => n + 1);
@@ -200,21 +240,21 @@ export function Participation({
     let parsedAge = 0;
 
     if (mode === 'attendance') {
-      const guest = parseStrictPositiveInt(draft.guestCount);
+      const guest = parseStrictPositiveInt(activeDraft.guestCount);
       if (guest === null || guest > maxGuests) {
         errors.guestCount = `Enter a whole number of attendees between 1 and ${maxGuests}.`;
       } else {
         parsedGuestCount = guest;
       }
     } else if (selectedCompetition.id === 'women-tug-of-war') {
-      const teamCount = parseStrictPositiveInt(draft.teamCount);
+      const teamCount = parseStrictPositiveInt(activeDraft.teamCount);
       if (teamCount === null) {
         errors.teamCount = 'Enter a whole number for team size.';
       } else {
         parsedTeamCount = teamCount;
       }
     } else {
-      const age = parseStrictPositiveInt(draft.ageOnEventDay);
+      const age = parseStrictPositiveInt(activeDraft.ageOnEventDay);
       if (age === null) {
         errors.ageOnEventDay = 'Enter a valid whole-number age on event day.';
       } else {
@@ -227,30 +267,30 @@ export function Participation({
         ? {
             submissionId: currentSubmissionId,
             mode: 'attendance' as const,
-            fullName: draft.fullName.trim(),
-            phone: draft.phone.trim(),
+            fullName: activeDraft.fullName.trim(),
+            phone: activeDraft.phone.trim(),
             guestCount: parsedGuestCount,
-            consent: draft.consent,
-            website: draft.website,
+            consent: activeDraft.consent,
+            website: activeDraft.website,
             ...(turnstileSiteKey && turnstileToken ? { turnstileToken } : {}),
           }
         : {
             submissionId: currentSubmissionId,
             mode: 'competition' as const,
-            fullName: draft.fullName.trim(),
-            phone: draft.phone.trim(),
+            fullName: activeDraft.fullName.trim(),
+            phone: activeDraft.phone.trim(),
             competitionId: selectedCompetition.id,
             ...(selectedCompetition.id === 'women-tug-of-war'
               ? {
-                  teamName: draft.teamName.trim(),
+                  teamName: activeDraft.teamName.trim(),
                   teamCount: parsedTeamCount,
                 }
               : {
                   ageOnEventDay: parsedAge,
                 }),
             eligibilityConfirmed: true,
-            consent: draft.consent,
-            website: draft.website,
+            consent: activeDraft.consent,
+            website: activeDraft.website,
             ...(turnstileSiteKey && turnstileToken ? { turnstileToken } : {}),
           };
 
@@ -269,7 +309,7 @@ export function Participation({
       }
     }
 
-    if (!normalizeIndianPhone(draft.phone)) {
+    if (!normalizeIndianPhone(activeDraft.phone)) {
       errors.phone = 'Enter a valid 10-digit Indian mobile number (+91).';
     }
 
@@ -298,6 +338,13 @@ export function Participation({
     return { ok: true, payload: parsed.data };
   };
 
+  const isCompetitionCategoryLocked =
+    submitting ||
+    outcomes.competition?.kind === 'received' ||
+    outcomes.competition?.kind === 'already_received' ||
+    outcomes.competition?.kind === 'unconfirmed' ||
+    pendingRetryPayloads.competition !== null;
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting || !formsInteractive) return;
@@ -305,31 +352,76 @@ export function Participation({
     setFieldErrors({});
     setFormBannerError(null);
 
-    const validated = await buildValidatedPayload();
-    if (!validated.ok) {
-      setFieldErrors(validated.errors);
-      setFormBannerError(validated.summary);
-      focusFirstInvalidField(validated.errors);
-      return;
+    const preservedRetryPayload = pendingRetryPayloads[mode];
+    const isUncertainRetry = preservedRetryPayload !== null;
+
+    let payloadToSend: RegistrationPayload;
+    if (preservedRetryPayload) {
+      if (turnstileSiteKey && !turnstileToken) {
+        setFieldErrors({
+          turnstile: 'Complete the human verification check before retrying.',
+        });
+        setFormBannerError(
+          'Complete the human verification check before retrying.',
+        );
+        return;
+      }
+      payloadToSend =
+        turnstileSiteKey && turnstileToken
+          ? { ...preservedRetryPayload, turnstileToken }
+          : preservedRetryPayload;
+    } else {
+      const validated = await buildValidatedPayload();
+      if (!validated.ok) {
+        setFieldErrors(validated.errors);
+        setFormBannerError(validated.summary);
+        focusFirstInvalidField(validated.errors);
+        return;
+      }
+      payloadToSend = validated.payload;
     }
 
     setSubmitting(true);
     try {
-      const result = await submitRegistration(validated.payload);
-      setOutcomes((prev) => ({ ...prev, [mode]: result }));
+      const result = await submitRegistration(payloadToSend);
 
-      if (result.kind === 'validation_error') {
-        setFieldErrors(result.fieldErrors ?? {});
-        setFormBannerError(result.message);
-        if (result.fieldErrors) {
-          focusFirstInvalidField(result.fieldErrors);
+      if (result.kind === 'received' || result.kind === 'already_received') {
+        setPendingRetryPayloads((prev) => ({ ...prev, [mode]: null }));
+        setOutcomes((prev) => ({ ...prev, [mode]: result }));
+      } else if (result.kind === 'unconfirmed') {
+        setPendingRetryPayloads((prev) => ({ ...prev, [mode]: payloadToSend }));
+        setOutcomes((prev) => ({ ...prev, [mode]: result }));
+      } else if (isUncertainRetry) {
+        if (result.kind === 'conflict') {
+          setPendingRetryPayloads((prev) => ({ ...prev, [mode]: null }));
+          setOutcomes((prev) => ({ ...prev, [mode]: result }));
+          setFormBannerError(result.message);
+        } else {
+          setOutcomes((prev) => ({
+            ...prev,
+            [mode]: {
+              kind: 'unconfirmed',
+              submissionId: payloadToSend.submissionId,
+              message: result.message,
+            },
+          }));
+          setFormBannerError(result.message);
         }
-      } else if (
-        result.kind === 'conflict' ||
-        result.kind === 'rate_limited' ||
-        result.kind === 'unavailable'
-      ) {
-        setFormBannerError(result.message);
+      } else {
+        setOutcomes((prev) => ({ ...prev, [mode]: result }));
+        if (result.kind === 'validation_error') {
+          setFieldErrors(result.fieldErrors ?? {});
+          setFormBannerError(result.message);
+          if (result.fieldErrors) {
+            focusFirstInvalidField(result.fieldErrors);
+          }
+        } else if (
+          result.kind === 'conflict' ||
+          result.kind === 'rate_limited' ||
+          result.kind === 'unavailable'
+        ) {
+          setFormBannerError(result.message);
+        }
       }
 
       if (turnstileSiteKey && result.kind !== 'unconfirmed') {
@@ -368,7 +460,7 @@ export function Participation({
               {modeOutcome.registrationId}
             </span>
           </p>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             Registration records your interest only and is not a guarantee of competition eligibility, timing slot, or venue capacity. Final verification takes place on the event day in Delhi.
           </p>
           <Button
@@ -390,18 +482,28 @@ export function Participation({
           <AlertTitle>Confirmation status uncertain</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">
             <span>{modeOutcome.message}</span>
-            <span className="text-xs font-mono text-[var(--muted)]">
+            <span className="text-xs font-mono text-[var(--muted-foreground)]">
               Token preserved: {modeOutcome.submissionId}
             </span>
-            <Button
-              type="submit"
-              size="compact"
-              variant="outline"
-              disabled={submitting}
-              className="self-start"
-            >
-              Retry with same confirmation token
-            </Button>
+            <div className="flex flex-wrap gap-2.5">
+              <Button
+                type="submit"
+                size="compact"
+                variant="outline"
+                disabled={submitting}
+              >
+                Retry with same confirmation token
+              </Button>
+              <Button
+                type="button"
+                size="compact"
+                variant="ghost"
+                disabled={submitting}
+                onClick={resetForNextSubmission}
+              >
+                Start fresh with new token
+              </Button>
+            </div>
           </AlertDescription>
         </Alert>
       );
@@ -418,6 +520,10 @@ export function Participation({
     if (isCompleted) {
       return renderOutcomePanel(currentMode);
     }
+
+    const isDraftLocked =
+      submitting || pendingRetryPayloads[currentMode] !== null;
+    const shownDraft = getDisplayedDraft(currentMode);
 
     const nameId =
       currentMode === 'attendance' ? 'full-name-attendance' : 'full-name-comp';
@@ -446,9 +552,21 @@ export function Participation({
           <div
             id={summaryId}
             role="alert"
-            className="border border-[var(--error)] bg-[var(--paper)] px-4 py-3 text-sm font-medium text-[var(--error)]"
+            className="border border-[var(--error)] bg-[var(--paper)] px-4 py-3 text-sm font-medium text-[var(--error)] flex flex-col gap-2.5"
           >
-            {formBannerError}
+            <span>{formBannerError}</span>
+            {outcomes[currentMode]?.kind === 'conflict' && (
+              <Button
+                type="button"
+                size="compact"
+                variant="outline"
+                disabled={submitting}
+                onClick={resetForNextSubmission}
+                className="self-start"
+              >
+                Start fresh with new token
+              </Button>
+            )}
           </div>
         )}
 
@@ -467,9 +585,9 @@ export function Participation({
             type="text"
             tabIndex={-1}
             autoComplete="off"
-            value={draft.website}
+            value={shownDraft.website}
             onChange={(event) =>
-              setDraft((prev) => ({ ...prev, website: event.target.value }))
+              updateDraft(currentMode, { website: event.target.value })
             }
           />
         </div>
@@ -484,10 +602,11 @@ export function Participation({
               type="text"
               autoComplete="name"
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.fullName)}
-              value={draft.fullName}
+              value={shownDraft.fullName}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, fullName: event.target.value }))
+                updateDraft(currentMode, { fullName: event.target.value })
               }
             />
             {fieldErrors.fullName && (
@@ -506,10 +625,11 @@ export function Participation({
               autoComplete="tel"
               placeholder="+91 9XXXXXXXXX"
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.phone)}
-              value={draft.phone}
+              value={shownDraft.phone}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, phone: event.target.value }))
+                updateDraft(currentMode, { phone: event.target.value })
               }
             />
             {fieldErrors.phone && (
@@ -531,10 +651,11 @@ export function Participation({
               min={1}
               max={maxGuests}
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.guestCount)}
-              value={draft.guestCount}
+              value={shownDraft.guestCount}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, guestCount: event.target.value }))
+                updateDraft(currentMode, { guestCount: event.target.value })
               }
             />
             {fieldErrors.guestCount && (
@@ -553,10 +674,11 @@ export function Participation({
                 id="team-name-comp"
                 type="text"
                 required
+                disabled={isDraftLocked}
                 aria-invalid={Boolean(fieldErrors.teamName)}
-                value={draft.teamName}
+                value={shownDraft.teamName}
                 onChange={(event) =>
-                  setDraft((prev) => ({ ...prev, teamName: event.target.value }))
+                  updateDraft(currentMode, { teamName: event.target.value })
                 }
               />
               {fieldErrors.teamName && (
@@ -573,10 +695,11 @@ export function Participation({
                 min={2}
                 max={20}
                 required
+                disabled={isDraftLocked}
                 aria-invalid={Boolean(fieldErrors.teamCount)}
-                value={draft.teamCount}
+                value={shownDraft.teamCount}
                 onChange={(event) =>
-                  setDraft((prev) => ({ ...prev, teamCount: event.target.value }))
+                  updateDraft(currentMode, { teamCount: event.target.value })
                 }
               />
               {fieldErrors.teamCount && (
@@ -597,10 +720,11 @@ export function Participation({
               min={18}
               max={105}
               required
+              disabled={isDraftLocked}
               aria-invalid={Boolean(fieldErrors.ageOnEventDay)}
-              value={draft.ageOnEventDay}
+              value={shownDraft.ageOnEventDay}
               onChange={(event) =>
-                setDraft((prev) => ({ ...prev, ageOnEventDay: event.target.value }))
+                updateDraft(currentMode, { ageOnEventDay: event.target.value })
               }
             />
             {fieldErrors.ageOnEventDay && (
@@ -615,9 +739,10 @@ export function Participation({
           <input
             id={consentId}
             type="checkbox"
-            checked={draft.consent}
+            checked={shownDraft.consent}
+            disabled={isDraftLocked}
             onChange={(event) =>
-              setDraft((prev) => ({ ...prev, consent: event.target.checked }))
+              updateDraft(currentMode, { consent: event.target.checked })
             }
             aria-invalid={Boolean(fieldErrors.consent)}
             className="mt-0.5 size-5 shrink-0 accent-[var(--wine)] border border-[var(--control-border)] cursor-pointer"
@@ -685,7 +810,7 @@ export function Participation({
               <ExternalLinkIcon size={16} data-icon="inline-end" />
             </a>
           </Button>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             {fallbackNote}
           </p>
         </>
@@ -699,7 +824,7 @@ export function Participation({
             <LockAngularIcon size={16} data-icon="inline-start" />
             <span>{closedLabel}</span>
           </Button>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             {closedNote}
           </p>
         </>
@@ -792,7 +917,7 @@ export function Participation({
                   <Card>
                     <CardHeader>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                           General Attendance
                         </p>
                         <Badge variant="outlineWine">
@@ -819,21 +944,21 @@ export function Participation({
                       ) : (
                         <>
                           <div className="flex flex-col gap-3">
-                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
+                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
                               Details requested when registration opens
                             </p>
                             <ul className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] text-sm text-[var(--ink)]">
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Full name</span>
-                                <span className="text-xs text-[var(--muted)]">Required</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Required</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Mobile number (+91)</span>
-                                <span className="text-xs text-[var(--muted)]">For event updates</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">For event updates</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Group headcount</span>
-                                <span className="text-xs text-[var(--muted)]">Optional estimate</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Optional estimate</span>
                               </li>
                             </ul>
                           </div>
@@ -861,7 +986,7 @@ export function Participation({
                   <Card>
                     <CardHeader>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
+                        <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--muted-foreground)]">
                           Sports Entry &amp; Eligibility Inspector
                         </p>
                         <Badge variant="outlineWine">
@@ -881,14 +1006,16 @@ export function Participation({
                         </Label>
                         <select
                           id="competition-category-preview"
+                          disabled={isCompetitionCategoryLocked}
                           value={selectedCompetitionId}
                           onChange={(event) => {
+                            if (isCompetitionCategoryLocked) return;
                             setSelectedCompetitionId(
                               event.target.value as CompetitionId,
                             );
                             setFieldErrors({});
                           }}
-                          className="flex min-h-[48px] w-full border border-[var(--control-border)] bg-[var(--paper)] px-3.5 py-2.5 text-base text-[var(--ink)]"
+                          className="flex min-h-[48px] w-full border border-[var(--control-border)] bg-[var(--paper)] px-3.5 py-2.5 text-base text-[var(--ink)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
                         >
                           {EVENT_CONFIG.competitions.map((comp) => (
                             <option key={comp.id} value={comp.id}>
@@ -896,6 +1023,11 @@ export function Participation({
                             </option>
                           ))}
                         </select>
+                        {isCompetitionCategoryLocked && (
+                          <p className="text-xs text-muted-foreground">
+                            Category locked until the current competition entry completes or is cleared.
+                          </p>
+                        )}
                       </div>
 
                       <div className="border border-[var(--stone)] bg-[var(--paper)] p-4 flex flex-col gap-2">
@@ -915,17 +1047,17 @@ export function Participation({
                       ) : (
                         <>
                           <div className="flex flex-col gap-3">
-                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
+                            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
                               Required for this entry once approved
                             </p>
                             <ul className="divide-y divide-[var(--stone)] border-y border-[var(--stone)] text-sm text-[var(--ink)]">
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Participant full name</span>
-                                <span className="text-xs text-[var(--muted)]">Required</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Required</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">Mobile number (+91)</span>
-                                <span className="text-xs text-[var(--muted)]">Required</span>
+                                <span className="text-xs text-[var(--muted-foreground)]">Required</span>
                               </li>
                               <li className="py-3 flex items-center justify-between gap-4">
                                 <span className="font-medium">
@@ -933,7 +1065,7 @@ export function Participation({
                                     ? 'Team name & captain details'
                                     : 'Age on 12 December 2026'}
                                 </span>
-                                <span className="text-xs text-[var(--muted)]">
+                                <span className="text-xs text-[var(--muted-foreground)]">
                                   Rule confirmation pending
                                 </span>
                               </li>
@@ -961,7 +1093,7 @@ export function Participation({
                 <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">
                   Printed competition categories
                 </h3>
-                <p className="text-sm leading-relaxed text-[var(--muted)]">
+                <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                   Click any event to inspect its printed rule. Cash prizes are withheld until confirmed by the committee.
                 </p>
               </div>
@@ -975,14 +1107,17 @@ export function Participation({
                       <button
                         type="button"
                         aria-pressed={isSelected}
+                        disabled={isCompetitionCategoryLocked && comp.id !== selectedCompetitionId}
                         onClick={() => {
-                          setSelectedCompetitionId(comp.id);
-                          setFieldErrors({});
+                          if (!isCompetitionCategoryLocked) {
+                            setSelectedCompetitionId(comp.id);
+                            setFieldErrors({});
+                          }
                           if (mode !== 'competition') {
                             onModeChange('competition');
                           }
                         }}
-                        className={`w-full border p-4 text-left transition-colors duration-150 cursor-pointer ${
+                        className={`w-full border p-4 text-left transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${
                           isSelected
                             ? 'border-[var(--wine)] border-l-4 border-l-[var(--wine)] bg-[var(--white)]'
                             : 'border-[var(--stone)] bg-[var(--paper)] hover:border-[var(--control-border)] hover:bg-[var(--white)]'
@@ -990,7 +1125,7 @@ export function Participation({
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-sans text-[15px] font-semibold text-[var(--ink)]">
-                            <span className="mr-2 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--muted)] tabular-nums">
+                            <span className="mr-2 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--muted-foreground)] tabular-nums">
                               0{index + 1}
                             </span>
                             {comp.label}
@@ -999,7 +1134,7 @@ export function Participation({
                             {comp.timeDisplayIST}
                           </Badge>
                         </div>
-                        <p className="mt-1.5 text-xs text-[var(--muted)]">
+                        <p className="mt-1.5 text-xs text-[var(--muted-foreground)]">
                           Printed rule:{' '}
                           <span className="font-medium text-[var(--ink)]">
                             {comp.printedRule}
@@ -1043,7 +1178,7 @@ export function Participation({
                         {gate.status === 'approved' ? 'Confirmed' : 'Pending'}
                       </Badge>
                     </dt>
-                    <dd className="text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
+                    <dd className="text-xs sm:text-sm leading-relaxed text-[var(--muted-foreground)]">
                       {gate.detail}
                     </dd>
                   </div>

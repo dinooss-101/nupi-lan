@@ -4,18 +4,19 @@
 **Personality:** Museum-quality, quiet, dignified, and archival. Never SaaS-like, commercial, or ornamental.
 **Visual Language:** Nordic Lagom and Swiss editorial grid with strict `0px` straight-line geometry (`--radius: 0px`) across every authored UI surface.
 
-Dial: ENERGY 2 / RHYTHM 3 / MOTION 2
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
 
-## Palette
+## Palette (Official `shadcn` Zinc + Rose `radix-lyra` Preset)
 
-- **Primary canvas (`--paper`):** `#F6F3ED` (warm ivory archival paper)
-- **Subtle surface (`--paper-subtle`):** `#EDE8DE` (archival framing mat)
-- **Elevated surface (`--white`):** `#FFFDF8` (editorial register / logistics panel)
-- **Primary ink (`--ink`):** `#252522` (13.88:1 on `--paper`)
-- **Secondary ink (`--muted`):** `#61574F` (6.35:1 on `--paper`, 6.92:1 on `--white`)
-- **Deliberate accent (`--wine`):** `#6B2330` (9.94:1 on `--paper`; 10.83:1 `--white` on `--wine` for primary actions and Programme section contrast)
-- **Dividers & control borders:** `--stone` (`#C8BDB1` decorative hairlines) and `--control-border` (`#82766B`, 3.99:1 against `--paper` for interactive edges)
-- **Error (`--error`):** `#A32832` paired with explicit text explanation
+- **Primary canvas (`--background` / `--paper`):** `oklch(0.985 0.002 286.3)` (`#FAFAFA` crisp gallery zinc-50)
+- **Subtle tray surface (`--muted` / `--paper-subtle`):** `oklch(0.967 0.001 286.375)` (`#F4F4F5` zinc-100 framing tray)
+- **Elevated surface (`--card` / `--white`):** `oklch(1 0 0)` (`#FFFFFF` high-contrast cards, buttons, and specimen plates)
+- **Primary ink (`--foreground` / `--ink`):** `oklch(0.141 0.005 285.823)` (`#09090B` jet obsidian, `19.06:1` on `--background`)
+- **Secondary ink (`--muted-foreground`):** `oklch(0.442 0.017 285.786)` (`#52525B` zinc-600, `>7.2:1` AAA/AA contrast across surfaces)
+- **Primary accent (`--primary` / `--wine`):** `oklch(0.514 0.222 16.935)` (`#BE123C` Rose 700, `6.02:1` on `--background`, `6.29:1` white-on-primary)
+- **Programme contrast bands:** `--wine-band` (`oklch(0.41 0.159 10.272)` `#881337` Rose 900, `9.57:1`) and `--wine-deep` (`oklch(0.281 0.114 10)` `#4C0519` Rose 950, `15.64:1`)
+- **Dividers & bolded control borders:** `--border` / `--stone` (`oklch(0.871 0.006 286.286)` `#D4D4D8` structural hairlines) and `--input` / `--control-border` (`oklch(0.442 0.017 285.786)` `#52525B` bolded interactive edges)
+- **Error (`--destructive` / `--error`):** `oklch(0.577 0.245 27.325)` paired with explicit text explanation
 
 ## Typography
 

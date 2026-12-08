@@ -180,7 +180,7 @@ export function VenueMapPanel() {
                 <p className="font-sans text-sm font-semibold text-[var(--ink)]">
                   {venue.name}
                 </p>
-                <p className="mt-0.5 text-sm leading-relaxed text-[var(--muted)]">
+                <p className="mt-0.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
                   {venue.address}
                 </p>
               </div>
@@ -190,7 +190,7 @@ export function VenueMapPanel() {
 
           <dl className="grid grid-cols-1 gap-3 border-t border-[var(--stone)] pt-3 sm:grid-cols-2">
             <div>
-              <dt className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)]">
+              <dt className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted-foreground)]">
                 GPS Coordinates
               </dt>
               <dd className="mt-0.5 font-mono text-xs text-[var(--ink)] tabular-nums">
@@ -198,7 +198,7 @@ export function VenueMapPanel() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)]">
+              <dt className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted-foreground)]">
                 Locality &amp; Pin
               </dt>
               <dd className="mt-0.5 text-xs text-[var(--ink)]">
@@ -263,7 +263,7 @@ export function VenueMapPanel() {
         )}
       </div>
 
-      <p className="text-[11px] leading-relaxed text-[var(--muted)]">
+      <p className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
         Map links and route previews open via{' '}
         <a
           href="https://maps.google.com/help/terms_maps/?utm_campaign=gmp_git_agentskills_v1"

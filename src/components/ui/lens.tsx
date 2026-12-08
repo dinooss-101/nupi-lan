@@ -107,7 +107,7 @@ export function ArchivalLens({
       </div>
 
       {!reducedMotion && (
-        <div className="flex items-center justify-between gap-3 text-xs text-[var(--muted)]">
+        <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>Move pointer across the plate for 1.65x archival detail.</span>
           <button
             type="button"

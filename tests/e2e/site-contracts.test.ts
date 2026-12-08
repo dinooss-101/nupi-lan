@@ -76,7 +76,9 @@ describe('Built artifact & prerender SEO contracts (SEO-01, DATA-01, PERF-01)', 
   });
 
   it('contains zero leaked phone numbers or server secrets across dist/ and meets mobile hero size budget', () => {
-    const distFiles = walkFiles(DIST_DIR).filter((f) => /\.(html|js|css)$/.test(f));
+    const distFiles = walkFiles(DIST_DIR).filter((f) =>
+      /\.(html|js|css|md|json|csv|txt|example)$/i.test(f),
+    );
     assert.ok(distFiles.length > 0);
 
     for (const file of distFiles) {
@@ -92,6 +94,13 @@ describe('Built artifact & prerender SEO contracts (SEO-01, DATA-01, PERF-01)', 
         `Server secret identifier leaked in ${file}`,
       );
     }
+
+    const distAistudioFiles = walkFiles(path.join(DIST_DIR, 'assets/aistudio'));
+    assert.equal(
+      distAistudioFiles.some((f) => /\.(md|json|csv|example|png)$/i.test(f)),
+      false,
+      'Non-runtime internal documents or unapproved posters must be pruned from dist/assets/aistudio/',
+    );
 
     const mobileHero640 = path.join(ROOT, 'public/assets/optimized/hero_mural_640.webp');
     const mobileHero960 = path.join(ROOT, 'public/assets/optimized/hero_mural_960.webp');
