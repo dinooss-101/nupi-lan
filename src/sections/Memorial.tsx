@@ -1,12 +1,22 @@
-import { useEffect, useState } from 'react';
+import AutoScroll from 'embla-carousel-auto-scroll';
+import { useEffect, useMemo, useState } from 'react';
 import { m } from 'motion/react';
 import {
   APPROVED_EDITORIAL_COPY,
   PORTRAIT_RECORDS,
+  type PortraitRecord,
 } from '../content/approved';
 import { useMotionStage } from '../lib/motion/MotionStage';
 import { BlurFade } from '../components/ui/blur-fade';
 import { Button } from '../components/ui/button';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from '../components/ui/carousel';
 import { ArchivalLens } from '../components/ui/lens';
 import { NumberTicker } from '../components/ui/number-ticker';
 import { StripedPattern } from '../components/ui/striped-pattern';
@@ -19,44 +29,163 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../components/ui/dialog';
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-} from '../components/ui/icons';
+import { ArrowLeftIcon, ArrowRightIcon } from '../components/ui/icons';
 
-// 11 portraits + 1 always-visible "Known and unknown" tribute = 12 tiles (clean across 1/2/3/4/6 columns).
-const INITIAL_PREVIEW_COUNT = 11;
+function PortraitPlate({
+  portrait,
+  index,
+  eagerLoad,
+  onSelect,
+}: {
+  portrait: PortraitRecord;
+  index: number;
+  eagerLoad: boolean;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <figure data-motion-portrait className="flex flex-col min-w-0">
+      <button
+        type="button"
+        onClick={() => onSelect(index)}
+        aria-label={`View archival portrait of ${portrait.displayName}`}
+        className="group relative block w-full bg-[var(--paper-subtle)] text-left cursor-pointer"
+      >
+        <div className="archival-frame relative overflow-hidden aspect-[390/530]">
+          <img
+            src={portrait.croppedSrc}
+            alt={`Archival photograph of ${portrait.displayName} (E-Pao 2016 gallery)`}
+            width={portrait.croppedWidth}
+            height={portrait.croppedHeight}
+            loading={eagerLoad ? 'eager' : 'lazy'}
+            decoding="async"
+            className="block h-full w-full object-cover object-top"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#161211]/92 via-[#161211]/62 to-transparent px-3 pb-3 pt-14"
+          >
+            <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/80 tabular-nums">
+              Record {String(index + 1).padStart(2, '0')}
+            </p>
+            <p className="mt-0.5 font-sans text-[13px] sm:text-sm font-semibold leading-[1.3] text-[var(--white)] break-words">
+              {portrait.displayName}
+            </p>
+            {portrait.captionCorrectionRequestedByCommittee && (
+              <p className="mt-0.5 text-[11px] leading-[1.3] text-[var(--white)]/80">
+                Caption updated per committee
+              </p>
+            )}
+          </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--wine)] transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+          />
+        </div>
+      </button>
+    </figure>
+  );
+}
+
+function TributePlate() {
+  return (
+    <div
+      data-motion-portrait
+      className="relative overflow-hidden flex flex-col justify-between gap-1.5 bg-[var(--wine)] p-4 text-[var(--white)] aspect-[390/530] min-w-0"
+    >
+      <StripedPattern
+        width={14}
+        height={14}
+        className="text-[var(--white)]/10"
+      />
+      <p className="relative z-10 text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/85">
+        Remembering our Imas
+      </p>
+      <div className="relative z-10 flex flex-col gap-1.5">
+        <p className="font-serif text-[20px] xl:text-[22px] font-semibold leading-tight">
+          Known and unknown
+        </p>
+        <div aria-hidden="true" className="h-px w-8 bg-[var(--white)]/50" />
+        <p className="text-xs leading-[1.4] text-[var(--white)]/90">
+          For every Ima whose courage shaped our history and whose story remains unrecorded.
+        </p>
+      </div>
+      <p className="relative z-10 text-[11px] text-[var(--white)]/85 tabular-nums whitespace-nowrap">
+        {PORTRAIT_RECORDS.length} archival records
+      </p>
+    </div>
+  );
+}
 
 export function Memorial() {
-  const [showAll, setShowAll] = useState(false);
+  const { reducedMotion, refreshScrollChoreography } = useMotionStage();
+  const [showGrid, setShowGrid] = useState(false);
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
+  const [isLooping, setIsLooping] = useState(!reducedMotion);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [showOriginalScan, setShowOriginalScan] = useState(false);
-  const { refreshScrollChoreography } = useMotionStage();
+
+  const autoScrollPlugin = useMemo(
+    () =>
+      AutoScroll({
+        speed: 0.8,
+        startDelay: 350,
+        playOnInit: !reducedMotion,
+        stopOnInteraction: false,
+        stopOnMouseEnter: true,
+        stopOnFocusIn: true,
+      }),
+    [reducedMotion],
+  );
 
   useEffect(() => {
     refreshScrollChoreography();
-  }, [showAll, refreshScrollChoreography]);
+  }, [showGrid, refreshScrollChoreography]);
 
-  const visiblePortraits = showAll
-    ? PORTRAIT_RECORDS
-    : PORTRAIT_RECORDS.slice(0, INITIAL_PREVIEW_COUNT);
+  useEffect(() => {
+    setIsLooping(!reducedMotion);
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    if (!carouselApi) return;
+
+    const syncSlideState = () => {
+      setActiveSlideIndex(carouselApi.selectedScrollSnap());
+    };
+    const onPlay = () => setIsLooping(true);
+    const onStop = () => setIsLooping(false);
+
+    syncSlideState();
+    carouselApi.on('select', syncSlideState);
+    carouselApi.on('autoScroll:play', onPlay);
+    carouselApi.on('autoScroll:stop', onStop);
+
+    return () => {
+      carouselApi.off('select', syncSlideState);
+      carouselApi.off('autoScroll:play', onPlay);
+      carouselApi.off('autoScroll:stop', onStop);
+    };
+  }, [carouselApi]);
+
+  const openPortrait = (idx: number) => {
+    setShowOriginalScan(false);
+    setSelectedIndex(idx);
+  };
+
+  const toggleLoopPlayback = () => {
+    const plugin = carouselApi?.plugins()?.autoScroll;
+    if (!plugin) return;
+    if (plugin.isPlaying()) {
+      plugin.stop();
+      setIsLooping(false);
+    } else {
+      plugin.play(0);
+      setIsLooping(true);
+    }
+  };
 
   const selectedPortrait =
     selectedIndex !== null ? PORTRAIT_RECORDS[selectedIndex] : null;
-
-  const handlePrev = () => {
-    setSelectedIndex((current) => {
-      if (current === null) return null;
-      return current === 0 ? PORTRAIT_RECORDS.length - 1 : current - 1;
-    });
-  };
-
-  const handleNext = () => {
-    setSelectedIndex((current) => {
-      if (current === null) return null;
-      return current === PORTRAIT_RECORDS.length - 1 ? 0 : current + 1;
-    });
-  };
 
   const isPortraitDialogOpen = selectedIndex !== null;
 
@@ -80,6 +209,22 @@ export function Memorial() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isPortraitDialogOpen]);
+
+  const handleDialogPrev = () => {
+    setSelectedIndex((current) => {
+      if (current === null) return null;
+      return current === 0 ? PORTRAIT_RECORDS.length - 1 : current - 1;
+    });
+  };
+
+  const handleDialogNext = () => {
+    setSelectedIndex((current) => {
+      if (current === null) return null;
+      return current === PORTRAIT_RECORDS.length - 1 ? 0 : current + 1;
+    });
+  };
+
+  const totalSlides = PORTRAIT_RECORDS.length + 1;
 
   return (
     <section
@@ -112,131 +257,104 @@ export function Memorial() {
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:shrink-0">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0">
             <p className="text-sm font-medium text-[var(--muted-foreground)] tabular-nums">
-              Showing {visiblePortraits.length} of{' '}
               <NumberTicker
                 value={PORTRAIT_RECORDS.length}
                 startValue={11}
                 className="font-semibold text-[var(--ink)]"
               />{' '}
-              archival records
+              archival records · Roll {activeSlideIndex + 1}/{totalSlides}
             </p>
+
             <Button
               type="button"
               variant="outlineWine"
               size="compact"
-              aria-expanded={showAll}
-              aria-controls="imas-archive-grid"
-              onClick={() => setShowAll((prev) => !prev)}
+              aria-expanded={showGrid}
+              aria-controls="imas-archive-gallery"
+              onClick={() => setShowGrid((prev) => !prev)}
             >
-              {showAll
-                ? `Show preview (${INITIAL_PREVIEW_COUNT} records)`
-                : `View all ${PORTRAIT_RECORDS.length} archival records`}
+              {showGrid
+                ? 'Show animated loop carousel'
+                : `View all ${PORTRAIT_RECORDS.length} in full grid`}
             </Button>
           </div>
         </div>
 
-        <div
-          id="imas-archive-grid"
-          data-testid="imas-archive-grid"
-          className="mt-10 grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"
-        >
-          {visiblePortraits.map((portrait, idx) => (
-            <figure
-              key={portrait.id}
-              data-motion-portrait
-              className="flex flex-col min-w-0"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setShowOriginalScan(false);
-                  setSelectedIndex(idx);
-                }}
-                aria-label={`View archival portrait of ${portrait.displayName}`}
-                className="group relative block w-full bg-[var(--paper-subtle)] text-left cursor-pointer"
-              >
-                <div className="archival-frame relative overflow-hidden aspect-[390/530]">
-                  <img
-                    src={portrait.croppedSrc}
-                    alt={`Archival photograph of ${portrait.displayName} (E-Pao 2016 gallery)`}
-                    width={portrait.croppedWidth}
-                    height={portrait.croppedHeight}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-full w-full object-cover object-top"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#161211]/92 via-[#161211]/62 to-transparent px-3 pb-3 pt-14"
-                  >
-                    <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/80 tabular-nums">
-                      Record {String(idx + 1).padStart(2, '0')}
-                    </p>
-                    <p className="mt-0.5 font-sans text-[13px] sm:text-sm font-semibold leading-[1.3] text-[var(--white)] break-words">
-                      {portrait.displayName}
-                    </p>
-                    {portrait.captionCorrectionRequestedByCommittee && (
-                      <p className="mt-0.5 text-[11px] leading-[1.3] text-[var(--white)]/80">
-                        Caption updated per committee
-                      </p>
-                    )}
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--wine)] transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                  />
-                </div>
-              </button>
-            </figure>
-          ))}
-
-          {/* Dedicated tribute tile always stays visible to honour unnamed participants */}
-          <BlurFade delay={0.08} offset={8} className="min-w-0">
+        <div id="imas-archive-gallery" className="mt-10">
+          {showGrid ? (
             <div
-              data-motion-portrait
-              className="relative overflow-hidden flex flex-col justify-between gap-1.5 bg-[var(--wine)] p-3.5 2xl:p-4 text-[var(--white)] aspect-[390/530] min-w-0"
+              id="imas-archive-grid"
+              data-testid="imas-archive-grid"
+              className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"
             >
-              <StripedPattern
-                width={14}
-                height={14}
-                className="text-[var(--white)]/10"
-              />
-              <p className="relative z-10 text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--white)]/85">
-                Remembering our Imas
-              </p>
-              <div className="relative z-10 flex flex-col gap-1.5">
-                <p className="font-serif text-[19px] 2xl:text-[22px] font-semibold leading-tight">
-                  Known and unknown
-                </p>
-                <div aria-hidden="true" className="h-px w-8 bg-[var(--white)]/50" />
-                <p className="text-xs 2xl:text-[13px] leading-[1.35] text-[var(--white)]/90">
-                  For every Ima whose courage shaped our history and whose story remains unrecorded.
-                </p>
-              </div>
-              <p className="relative z-10 text-[11px] text-[var(--white)]/85 tabular-nums whitespace-nowrap">
-                {PORTRAIT_RECORDS.length} archival records
-              </p>
+              {PORTRAIT_RECORDS.map((portrait, idx) => (
+                <PortraitPlate
+                  key={portrait.id}
+                  portrait={portrait}
+                  index={idx}
+                  eagerLoad={idx < 8}
+                  onSelect={openPortrait}
+                />
+              ))}
+              <BlurFade delay={0.08} offset={8} className="min-w-0">
+                <TributePlate />
+              </BlurFade>
             </div>
-          </BlurFade>
-        </div>
-
-        {!showAll && (
-          <div className="mt-10 flex justify-start border-t border-[var(--stone)] pt-6">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowAll(true)}
+          ) : (
+            <Carousel
+              opts={{
+                align: 'start',
+                loop: true,
+                dragFree: true,
+              }}
+              plugins={[autoScrollPlugin]}
+              setApi={setCarouselApi}
+              aria-label="Archival portraits of the Imas of Nupi Lan"
+              className="w-full"
             >
-              <span>
-                Reveal all {PORTRAIT_RECORDS.length} archival portraits (+
-                {PORTRAIT_RECORDS.length - INITIAL_PREVIEW_COUNT} more)
-              </span>
-              <ArrowRightIcon size={16} data-icon="inline-end" />
-            </Button>
-          </div>
-        )}
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--stone)] py-3 print-hidden">
+                <p className="text-xs font-medium text-[var(--muted-foreground)]">
+                  Continuous loop carousel (pauses on hover or focus). Select any portrait to inspect full archival record.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="compact"
+                    aria-pressed={!isLooping}
+                    onClick={toggleLoopPlayback}
+                    className="min-h-[44px]"
+                  >
+                    {isLooping ? 'Pause loop' : 'Resume loop'}
+                  </Button>
+                  <CarouselPrevious />
+                  <CarouselNext />
+                </div>
+              </div>
+
+              <CarouselContent data-testid="imas-carousel-track">
+                {PORTRAIT_RECORDS.map((portrait, idx) => (
+                  <CarouselItem
+                    key={portrait.id}
+                    className="basis-[78%] min-[440px]:basis-1/2 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+                  >
+                    <PortraitPlate
+                      portrait={portrait}
+                      index={idx}
+                      eagerLoad={idx < 8}
+                      onSelect={openPortrait}
+                    />
+                  </CarouselItem>
+                ))}
+                <CarouselItem className="basis-[78%] min-[440px]:basis-1/2 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+                  <TributePlate />
+                </CarouselItem>
+              </CarouselContent>
+            </Carousel>
+          )}
+        </div>
 
         <div className="mt-8 border-t border-[var(--stone)] pt-6 flex flex-col gap-1.5">
           <p className="text-[13px] sm:text-sm leading-[1.5] text-[var(--muted-foreground)]">
@@ -282,10 +400,22 @@ export function Memorial() {
                 >
                   <div className="bg-[var(--paper-subtle)]">
                     <img
-                      src={showOriginalScan ? selectedPortrait.src : selectedPortrait.croppedSrc}
+                      src={
+                        showOriginalScan
+                          ? selectedPortrait.src
+                          : selectedPortrait.croppedSrc
+                      }
                       alt={`Archival photograph of ${selectedPortrait.displayName}`}
-                      width={showOriginalScan ? selectedPortrait.width : selectedPortrait.croppedWidth}
-                      height={showOriginalScan ? selectedPortrait.height : selectedPortrait.croppedHeight}
+                      width={
+                        showOriginalScan
+                          ? selectedPortrait.width
+                          : selectedPortrait.croppedWidth
+                      }
+                      height={
+                        showOriginalScan
+                          ? selectedPortrait.height
+                          : selectedPortrait.croppedHeight
+                      }
                       className="mx-auto block max-h-[52vh] w-auto object-contain"
                     />
                   </div>
@@ -304,7 +434,9 @@ export function Memorial() {
                     aria-pressed={showOriginalScan}
                     onClick={() => setShowOriginalScan((prev) => !prev)}
                   >
-                    {showOriginalScan ? 'Show clean portrait' : 'View original plaque scan'}
+                    {showOriginalScan
+                      ? 'Show clean portrait'
+                      : 'View original plaque scan'}
                   </Button>
                 </div>
                 {selectedPortrait.captionCorrectionRequestedByCommittee &&
@@ -326,7 +458,7 @@ export function Memorial() {
                   type="button"
                   variant="outline"
                   size="compact"
-                  onClick={handlePrev}
+                  onClick={handleDialogPrev}
                 >
                   <ArrowLeftIcon size={16} data-icon="inline-start" />
                   <span>Previous</span>
@@ -335,7 +467,7 @@ export function Memorial() {
                   type="button"
                   variant="outline"
                   size="compact"
-                  onClick={handleNext}
+                  onClick={handleDialogNext}
                 >
                   <span>Next</span>
                   <ArrowRightIcon size={16} data-icon="inline-end" />
